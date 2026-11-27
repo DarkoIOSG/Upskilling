@@ -1,18 +1,25 @@
-import { theoryLessons, theoryQuestions, theoryQuestionById } from '../data/theory';
+import { theoryLessons } from '../data/theory';
+import { allTheoryLessonById } from '../data/theory-tracks';
 import { topicProgress } from './progress';
 import type { Progress } from './types';
-import type { TheoryCheck } from './theory-types';
+import type { TheoryCheck, TheoryLesson } from './theory-types';
 
+// Lesson ids are unique across tracks, so mastery can be computed for any lesson.
 export function theoryMastery(progress: Progress, id: string): number {
-  const questions = theoryQuestions.filter((q) => q.lessonId === id);
+  const questions = allTheoryLessonById[id]?.checks ?? [];
   const evidence = new Set(topicProgress(progress, id).masteredQuestions);
   return questions.length
     ? Math.round((100 * questions.filter((q) => evidence.has(q.id)).length) / questions.length)
     : 0;
 }
 
-export function theoryDue(progress: Progress, now = Date.now()): string[] {
-  return theoryLessons
+// The lesson list defaults to the database track for existing callers.
+export function theoryDue(
+  progress: Progress,
+  now = Date.now(),
+  lessons: TheoryLesson[] = theoryLessons,
+): string[] {
+  return lessons
     .filter((l) => {
       const p = topicProgress(progress, l.id);
       return p.needsReview || (p.dueAt > 0 && p.dueAt <= now);
@@ -27,16 +34,19 @@ export function nextTheoryQuestion(
   excluded: string[] = [],
   focus?: string,
   now = Date.now(),
+  lessons: TheoryLesson[] = theoryLessons,
 ): TheoryCheck {
-  const pool = theoryQuestions.filter((q) => !focus || q.lessonId === focus);
+  const trackQuestions = lessons.flatMap((l) => l.checks);
+  const trackIds = new Set(trackQuestions.map((q) => q.id));
+  const pool = trackQuestions.filter((q) => !focus || q.lessonId === focus);
   const available = pool.filter((q) => !excluded.includes(q.id));
   const candidates = available.length ? available : pool;
-  const last = progress.attempts.filter((a) => theoryQuestionById[a.questionId]).at(-1);
+  const last = progress.attempts.filter((a) => trackIds.has(a.questionId)).at(-1);
   const score = (q: TheoryCheck) => {
     const p = topicProgress(progress, q.lessonId);
     const learned = p.masteredQuestions.includes(q.id);
     const due = p.dueAt > 0 && p.dueAt <= now;
-    let value = -theoryLessons.findIndex((l) => l.id === q.lessonId) * 4;
+    let value = -lessons.findIndex((l) => l.id === q.lessonId) * 4;
     if (p.needsReview) value += 4000;
     else if (due) value += 3000;
     else if (theoryMastery(progress, q.lessonId) === 100) value -= 5000;

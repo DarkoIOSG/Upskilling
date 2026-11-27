@@ -59,6 +59,8 @@ export interface Progress {
   attempts: Attempt[];
   topics: Record<string, TopicProgress>;
   dailyGoal: number;
+  // Self-reported build project steps. Optional so older backups stay valid.
+  checklist?: string[];
 }
 export interface QueryResult {
   columns: string[];

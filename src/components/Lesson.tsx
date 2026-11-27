@@ -3,6 +3,9 @@ import { ArrowUpRight, CheckCircle2, Lightbulb, RotateCcw } from 'lucide-react';
 import { lessons } from '../data/lessons';
 import type { MiniLesson, Topic } from '../lib/types';
 
+// SQL topics and Python concepts share the mini-lesson layout.
+type LessonTopic = Pick<Topic, 'id' | 'lesson' | 'example' | 'takeaway'> & { level: string };
+
 function UnderstandingQuiz({ lesson }: { lesson: MiniLesson }) {
   const id = useId();
   const [answers, setAnswers] = useState<(number | null)[]>([null, null]);
@@ -90,10 +93,9 @@ function UnderstandingQuiz({ lesson }: { lesson: MiniLesson }) {
   );
 }
 
-function LessonContent({ topic }: { topic: Topic }) {
+function LessonContent({ topic, content }: { topic: LessonTopic; content: MiniLesson }) {
   const [section, setSection] = useState('lesson');
   const id = useId();
-  const content = lessons[topic.id];
   return (
     <div className="lesson">
       <span className="eyebrow">{topic.level} · LEARN, REFLECT, PRACTICE</span>
@@ -161,6 +163,6 @@ function LessonContent({ topic }: { topic: Topic }) {
 }
 
 // Reset all lesson state when practice switches to a different concept.
-export default function Lesson({ topic }: { topic: Topic }) {
-  return <LessonContent key={topic.id} topic={topic} />;
+export default function Lesson({ topic, content }: { topic: LessonTopic; content?: MiniLesson }) {
+  return <LessonContent key={topic.id} topic={topic} content={content ?? lessons[topic.id]} />;
 }

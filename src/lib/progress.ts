@@ -1,5 +1,7 @@
-import { questions, topics } from '../data/curriculum';
-import { theoryLessons, theoryQuestions, theoryQuestionById } from '../data/theory';
+import { buildChecklistIds } from '../data/build-project';
+import { questionById, questions, topics } from '../data/curriculum';
+import { pyQuestionById, pyQuestions, pyTopics } from '../data/python-curriculum';
+import { allTheoryLessons, allTheoryQuestionById, allTheoryQuestions } from '../data/theory-tracks';
 import type { Attempt, Progress, Question, TopicProgress } from './types';
 const DAY = 86400000;
 export const STORAGE_KEY = 'upskilling.progress.v1';
@@ -22,9 +24,10 @@ export function parseProgress(text: string): Progress {
     throw new Error('This is not a valid Upskilling progress file.');
   const allQuestions = [
     ...questions,
-    ...theoryQuestions.map((q) => ({ id: q.id, topic: q.lessonId })),
+    ...allTheoryQuestions.map((q) => ({ id: q.id, topic: q.lessonId })),
+    ...pyQuestions,
   ];
-  const allTopics = [...topics, ...theoryLessons];
+  const allTopics = [...topics, ...allTheoryLessons, ...pyTopics];
   const ids = new Set(allQuestions.map((q) => q.id));
   for (const a of data.attempts) {
     const q = allQuestions.find((q) => q.id === a.questionId);
@@ -51,6 +54,13 @@ export function parseProgress(text: string): Progress {
     )
       throw new Error('The progress file contains invalid topic data.');
   }
+  if (
+    data.checklist !== undefined &&
+    (!Array.isArray(data.checklist) ||
+      !data.checklist.every((id) => buildChecklistIds.includes(id)) ||
+      new Set(data.checklist).size !== data.checklist.length)
+  )
+    throw new Error('The progress file contains an invalid project checklist.');
   return data;
 }
 export function loadProgress(): Progress {
@@ -78,11 +88,12 @@ export function recordAttempt(p: Progress, a: Attempt): Progress {
     masteredQuestions.push(a.questionId);
   if (!a.correct) masteredQuestions = masteredQuestions.filter((id) => id !== a.questionId);
   const interval = independent ? Math.min(30, Math.max(1, prev.interval * 2)) : 0;
-  // A correct answer to a different theory question must not hide an unresolved
-  // misconception. Keep the lesson due until each previously missed/guided check
-  // has a later independent answer. SQL retains its existing scheduling rules.
+  // A correct answer to a different theory or Python question must not hide an
+  // unresolved misconception. Keep the topic due until each previously
+  // missed/guided question has a later independent answer. SQL retains its
+  // existing scheduling rules.
   const latestTheoryAnswers = new Map<string, Attempt>();
-  if (theoryQuestionById[a.questionId]) {
+  if (allTheoryQuestionById[a.questionId] || pyQuestionById[a.questionId]) {
     for (const attempt of [...p.attempts, a]) {
       if (attempt.topicId === a.topicId) latestTheoryAnswers.set(attempt.questionId, attempt);
     }
@@ -113,7 +124,7 @@ export function nextQuestion(
   const pool = focus ? questions.filter((q) => q.topic === focus) : questions;
   const available = pool.filter((q) => !excluded.includes(q.id));
   const candidates = available.length ? available : pool;
-  const last = p.attempts.filter((a) => !theoryQuestionById[a.questionId]).at(-1);
+  const last = p.attempts.filter((a) => questionById[a.questionId]).at(-1);
   const score = (q: Question) => {
     const t = topicProgress(p, q.topic);
     const attempted = p.attempts.filter((a) => a.questionId === q.id);
@@ -155,4 +166,11 @@ export function dueTopics(p: Progress): string[] {
       return s.needsReview || (s.dueAt > 0 && s.dueAt <= Date.now());
     })
     .map((t) => t.id);
+}
+
+export function toggleChecklist(p: Progress, id: string): Progress {
+  const done = new Set(p.checklist ?? []);
+  if (done.has(id)) done.delete(id);
+  else done.add(id);
+  return { ...p, checklist: buildChecklistIds.filter((item) => done.has(item)) };
 }

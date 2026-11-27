@@ -51,3 +51,33 @@ test('production SQL loads, runaway query stops, and loaded tools work offline',
   await expect(page.getByText('Independent answer saved.', { exact: true })).toBeVisible();
   await context.setOffline(false);
 });
+
+test('production Python practice works offline after one online start', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180_000);
+  const solution =
+    'def greeting(name: str) -> str:\n    return f"Hello, {name.strip() or \'world\'}!"\n';
+  await page.goto('/#python-study');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // Reload once so the service worker controls the page and the Python worker.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Say hello' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Code editor for solution.py' }).fill(solution);
+  await page.getByRole('button', { name: 'Run tests', exact: true }).click();
+  await expect(page.getByText('2 of 2 passed')).toBeVisible({ timeout: 120_000 });
+  const cached = await page.evaluate(async () =>
+    (await caches.keys()).filter((key) => key.startsWith('pyodide-')),
+  );
+  expect(cached).toEqual(['pyodide-314.0.8']);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Say hello' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Code editor for solution.py' }).fill(solution);
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'You’ve got it.' })).toBeVisible({
+    timeout: 120_000,
+  });
+  await context.setOffline(false);
+});

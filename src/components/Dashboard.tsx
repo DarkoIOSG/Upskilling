@@ -19,6 +19,9 @@ import type { Progress } from '../lib/types';
 import { ProgressBar, SectionTitle } from './ui';
 import { theoryLessons } from '../data/theory';
 import { theoryDue, theoryMastery } from '../lib/theory-progress';
+import { pyQuestions, pyTopics } from '../data/python-curriculum';
+import { backendLessons } from '../data/backend-theory';
+import { pyDue, pyMastery } from '../lib/python-progress';
 export default function Dashboard({
   progress,
   start,
@@ -56,7 +59,7 @@ export default function Dashboard({
           <h1>
             A little better, <span>every day.</span>
           </h1>
-          <p>Big goals. Small steps. Build your SQL skills and database understanding.</p>
+          <p>Big goals. Small steps. Build your SQL, Python and backend skills.</p>
         </div>
         <span className="date-chip">
           {new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
@@ -79,6 +82,26 @@ export default function Dashboard({
         </div>
         <button className="button secondary" onClick={() => navigate('theory')}>
           Explore database theory
+          <ArrowRight size={16} />
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon sage">
+          <Code2 size={23} />
+        </span>
+        <div>
+          <span className="eyebrow">NEW LEARNING TRACK</span>
+          <h2>Python and backend fundamentals.</h2>
+          <p>
+            {pyQuestions.length} exercises in real Python, FastAPI and pytest, graded in your
+            browser · {backendLessons.length} theory lessons from free books · a build project for
+            Git and Docker · {pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length} of{' '}
+            {pyTopics.length} concepts mastered
+            {pyDue(progress).length ? ` · ${pyDue(progress).length} to revisit` : ''}.
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('python')}>
+          Explore Python and backend
           <ArrowRight size={16} />
         </button>
       </section>

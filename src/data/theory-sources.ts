@@ -3,6 +3,10 @@ import type { TheoryReading } from '../lib/theory-types';
 export const theoryBooks = [
   {
     id: 'design',
+    kind: 'book',
+    short: 'Database Design',
+    linkLabel: 'Read the free textbook',
+    licenseLabel: 'License details',
     title: 'Database Design, 2nd Edition',
     authors: 'Adrienne Watt and Nelson Eng · BCcampus · 2014',
     url: 'https://opentextbc.ca/dbdesign01/',
@@ -14,6 +18,10 @@ export const theoryBooks = [
   },
   {
     id: 'architecture',
+    kind: 'book',
+    short: 'Database Architecture',
+    linkLabel: 'Read the free monograph',
+    licenseLabel: 'MIT reading assignment',
     title: 'Architecture of a Database System',
     authors: 'Joseph M. Hellerstein, Michael Stonebraker and James Hamilton · 2007',
     url: 'https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf',

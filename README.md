@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first database learning app built around SQL practice, database theory, and repeated independent success. It runs in a browser and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with two tracks: **databases** (SQL practice and database theory) and **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -14,16 +14,33 @@ npm run dev
 Open the local URL printed by Vite. To test on a phone on the same Wi-Fi network, use the printed Network URL. Installing the PWA and offline caching require HTTPS or localhost; an ordinary HTTP LAN URL is suitable for testing the responsive interface.
 
 ```sh
-npm test           # Curriculum, real SQL grading, adaptation, and backups
+npm test           # Curricula, real SQL and Python grading, adaptation, and backups
 npm run build     # TypeScript checks and production build
 npm run preview   # Serve the production build
 npm run test:e2e  # Full browser flows at desktop and iPhone viewport sizes
-TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL and execution timeout
+TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL and Python, execution timeout
 ```
+
+`npm test` runs every Python exercise in the same Pyodide release the browser uses. The first run needs a network connection to download about 5 MB of Python packages from jsDelivr; they are then cached in `node_modules/.cache/pyodide`. The browser tests for Python also load the runtime from jsDelivr.
 
 Browser tests use locally installed Google Chrome. To use Playwright's Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
 
 ## What works
+
+### Python and backend track
+
+- **48 exercises across 16 concepts** in four levels: Python basics (functions, collections, exceptions, classes), data and HTTP (JSON, raw HTTP messages, Pydantic models and validators), building APIs (FastAPI routes, bodies and response models, error handling, dependencies), and testing and delivery (pytest, fixtures and parametrize, API tests, Dockerfiles).
+- Exercises run in **real Python 3.14 in the browser** through Pyodide 314.0.8, with FastAPI, Pydantic 2 and pytest. Each answer is graded by a real pytest run: visible example tests, plus extra checks for edge cases when you press **Check answer**. Failures show pytest's assertion details and anything your code printed.
+- **Test-writing exercises** are graded the way good tests are judged: your tests must pass on the real code and fail on each of three or four hidden versions with planted bugs. Some exercises also require a specific tool, such as `pytest.raises`, a fixture, `monkeypatch` or `dependency_overrides`.
+- Dockerfile and `.dockerignore` exercises are checked against Docker's rules (layer order, `0.0.0.0` binding, exec-form `CMD`, non-root user, no baked-in secrets, `.dockerignore` matching with `**/`), because a browser cannot build images.
+- Every concept has a short lesson with a mental model, two tips, a common mistake, two understanding checks and an official reference. Hints, opened lessons, revealed solutions and retries after a failed check count as guided practice. Missed or guided concepts stay due until each missed exercise is later solved independently.
+- A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
+- A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
+- A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover both tracks, and both share the daily goal, streak, history and backup file.
+- Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
+
+### Database track
 
 - A **database theory track with 40 lessons and 120 questions** across design, modelling, normalization, SQL reasoning, database internals, transactions, and operations.
 - A source library mapping **all 16 chapters and three appendices** of BCcampus's _Database Design, 2nd Edition_ and **all eight major sections** of _Architecture of a Database System_ to lessons. Read the source alongside the app for the complete treatment and further exercises.
@@ -48,6 +65,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 
 ## Scope of this version
 
+Python practice uses Pyodide's packaged versions (FastAPI 0.136, Starlette 1.0, Pydantic 2.12, pytest 9), which can trail the newest PyPI releases; the build project uses current releases on your machine. Browsers give Python no threads, so the runner replaces AnyIO's thread portal and thread pool with a small in-memory event loop. This lets FastAPI's `TestClient`, sync routes and exception handlers run unchanged for in-memory requests; everything else is the real library. The Python runtime is loaded from the pinned jsDelivr release, so the first start needs a connection. Git and Docker cannot run in a browser: they are taught through theory, rule-checked Docker exercises, and the build project.
+
 Adaptation is **rule-based**, with a curated question bank and explanations. There is no LLM integration, open-ended chat, or generated assessment of free-text answers. Self-explanation prompts are for reflection, not automatically graded responses. Explanations respond to a detected gap at the concept level; the app does not claim to diagnose the learner's exact thought process.
 
 The theory track is an original **study guide**, with introductions and questions for every mapped chapter or major section. It does not reproduce every paragraph, proof, subtopic detail, or exercise from the books. Book coverage is visible under **Database theory → Books & coverage**. The sources are authoritative educational resources, not a formal industry certification standard. The architecture monograph dates to 2007, so product-specific behavior should be checked against current engine documentation; the app links to official PostgreSQL references for isolation, logging, and replication.
@@ -62,22 +81,28 @@ Mastery is a practice signal for this question bank, not a certification or a gu
 
 ```text
 src/
-  components/       Overview, path, SQL practice, progress, shared UI
+  components/       Overview, paths, SQL and Python practice, theory tracks, build project, progress
   data/
-    curriculum.ts   Concepts, lessons, question bank, reference answers
-    lessons.ts      Mini lessons, tips, common mistakes, understanding checks
-    theory*.ts      Theory lessons, original question bank, books, coverage map
+    curriculum.ts   SQL concepts, question bank, reference answers
+    lessons.ts      SQL mini lessons, tips, common mistakes, understanding checks
+    theory*.ts      Database theory lessons, books, coverage map; theory-tracks.ts configures both tracks
+    python-*.ts     Python concepts, exercises with tests or planted bugs, mini lessons, test helpers
+    backend-theory*.ts Backend theory lessons, books and guides, coverage map
+    build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
-    progress.ts     Adaptive scheduling, mastery, local progress, validation
-    theory-progress.ts Theory-specific question selection, mastery, review queue
+    progress.ts     Adaptive scheduling, mastery, local progress, backup validation
+    theory-progress.ts Theory question selection, mastery and review queue for either track
+    python-progress.ts Python exercise selection, mastery and review queue
+    python/harness.py The in-browser pytest runner and thread-free AnyIO shim
+    python.worker.ts Pyodide in an isolated worker; python-runner.ts handles lifecycle and timeout
     sql-engine.ts   Real SQL execution and result comparison
     sql.worker.ts   WebAssembly engine in an isolated worker
-    runner.ts       Worker lifecycle and timeout
+    runner.ts       SQL worker lifecycle and timeout
     types.ts        Learning domain types
 public/             PWA manifest and icons
 scripts/            Icon renderer and build-injected service worker template
-tests/              Core logic and browser interaction tests
+tests/              Core logic, real Python grading, and browser interaction tests
 ```
 
 React + TypeScript + Vite. The production output is static and can be served from any HTTPS static host.
@@ -107,9 +132,25 @@ Add a concept and three independent exercises in `src/data/curriculum.ts`, plus 
 
 For a future AI tutor, add a server-side API rather than placing provider credentials in the client. Keep executable SQL verification as the correctness authority; use the tutor to explain mistakes, generate validated variants, and ask diagnostic follow-up questions. Accounts and durable server-side progress are the next step for automatic mobile/web synchronization. Further SQL coverage can add query-plan labs, engine-specific exercises, gaps and islands, temporal analysis, and mock interview sessions with verbal reasoning.
 
-Theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
+Python exercises live in `src/data/python-basics.ts`, `python-apis.ts` and `python-testing.ts`. A code exercise needs a starter, a reference solution, visible tests and extra tests; a test-writing exercise needs the implementation, a reference test file and planted bugs written as small `mutate()` replacements. `npm test` runs every reference answer and starter through Pyodide, so a new exercise is only accepted when its solution passes, its starter fails and every planted bug is caught. Keep `py-` ids stable. Backend theory lessons use `lessonFactory('be', true)`, which rotates each question's options by a stable, id-based amount so the correct answer's position varies; write options in whatever order reads naturally. To move to a newer Pyodide release, change `PYODIDE_VERSION` in `src/lib/python-request.ts`; the service worker cache follows it.
+
+Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+Python and backend track:
+
+- [Think Python, 3rd Edition](https://allendowney.github.io/ThinkPython/) — Allen B. Downey, O’Reilly, 2024. Free online under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- [Architecture Patterns with Python](https://www.cosmicpython.com/book/preface.html) — Harry Percival and Bob Gregory, O’Reilly, 2020. The online edition is free under a Creative Commons CC BY-NC-ND license.
+- [Pro Git, 2nd Edition](https://git-scm.com/book/en/v2) — Scott Chacon and Ben Straub, Apress, 2014. Free online under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
+- [The Twelve-Factor App](https://12factor.net/) — Adam Wiggins.
+- Official guides: [FastAPI](https://fastapi.tiangolo.com/tutorial/), [Pydantic](https://pydantic.dev/docs/validation/latest/get-started/), [pytest](https://docs.pytest.org/en/stable/), [Python](https://docs.python.org/3/tutorial/), [Docker](https://docs.docker.com/learn/paths/get-started-with-docker-containers/), [MDN HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP), [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html), [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.html), [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
+- Optional paid books: [Fluent Python, 2nd Edition](https://www.fluentpython.com/), [Python Testing with pytest, 2nd Edition](https://pragprog.com/titles/bopytest2/python-testing-with-pytest-second-edition/), [Docker Deep Dive](https://leanpub.com/dockerdeepdive).
+- [Pyodide](https://pyodide.org/en/stable/) runs CPython in the browser.
+
+All lessons, examples and questions are original; the books are linked, not reproduced.
+
+Database track:
 
 - [Database Design, 2nd Edition](https://opentextbc.ca/dbdesign01/) — Adrienne Watt and Nelson Eng, BCcampus, 2014. CC BY 4.0 except where otherwise noted. The app adapts the topic structure with rewritten explanations and original examples/questions. [License](https://creativecommons.org/licenses/by/4.0/).
 - [Architecture of a Database System](https://dsf.berkeley.edu/papers/fntdb07-architecture.pdf) — Joseph M. Hellerstein, Michael Stonebraker, and James Hamilton, 2007, DOI 10.1561/1900000002. Author-hosted free reading; copyright retained by the authors. The PDF is linked, not redistributed. [MIT course reading assignment](https://ocw.mit.edu/courses/6-830-database-systems-fall-2010/pages/readings/lec4/).

@@ -4,7 +4,6 @@ import {
   BarChart3,
   BookOpen,
   Check,
-  ChevronDown,
   Code2,
   Download,
   GraduationCap,
@@ -22,33 +21,70 @@ import Dashboard from './components/Dashboard';
 import LearningPath from './components/LearningPath';
 import Study from './components/Study';
 import ProgressView from './components/Progress';
-import DatabaseTheory from './components/DatabaseTheory';
+import TheoryTrack from './components/TheoryTrack';
+import PythonPath from './components/PythonPath';
+import PythonStudy from './components/PythonStudy';
 import { Brand, Modal, ProgressBar } from './components/ui';
+import { backendTrack, databaseTrack } from './data/theory-tracks';
 import {
   emptyProgress,
   loadProgress,
   parseProgress,
   STORAGE_KEY,
   todayAttempts,
+  toggleChecklist,
 } from './lib/progress';
 import type { Attempt } from './lib/types';
 import { recordAttempt } from './lib/progress';
-const nav = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'path', label: 'Learning path', icon: BookOpen },
-  { id: 'theory', label: 'Database theory', icon: GraduationCap },
-  { id: 'study', label: 'Practice', icon: Code2 },
-  { id: 'progress', label: 'My progress', icon: BarChart3 },
+
+type Track = 'sql' | 'python';
+const TRACK_KEY = 'upskilling.track';
+// Overview and progress are shared; the middle items follow the chosen track.
+const trackNav = {
+  sql: [
+    { id: 'path', label: 'Learning path', mobile: 'Learn SQL', icon: BookOpen },
+    { id: 'theory', label: 'Database theory', mobile: 'Theory', icon: GraduationCap },
+    { id: 'study', label: 'Practice', mobile: 'Practice', icon: Code2 },
+  ],
+  python: [
+    { id: 'python', label: 'Python path', mobile: 'Learn Python', icon: BookOpen },
+    { id: 'backend', label: 'Backend theory', mobile: 'Theory', icon: GraduationCap },
+    { id: 'python-study', label: 'Practice', mobile: 'Practice', icon: Code2 },
+  ],
+};
+const pageTrack: Record<string, Track> = {
+  path: 'sql',
+  theory: 'sql',
+  study: 'sql',
+  python: 'python',
+  build: 'python',
+  backend: 'python',
+  'python-study': 'python',
+};
+const pages = ['overview', 'progress', ...Object.keys(pageTrack)];
+const navFor = (track: Track) => [
+  { id: 'overview', label: 'Overview', mobile: 'Overview', icon: LayoutDashboard },
+  ...trackNav[track],
+  { id: 'progress', label: 'My progress', mobile: 'Progress', icon: BarChart3 },
 ];
+function savedTrack(): Track {
+  try {
+    return localStorage.getItem(TRACK_KEY) === 'python' ? 'python' : 'sql';
+  } catch {
+    return 'sql';
+  }
+}
 export default function App() {
   const [page, setPage] = useState(() =>
-    ['overview', 'path', 'theory', 'progress', 'study'].includes(location.hash.slice(1))
-      ? location.hash.slice(1)
-      : 'overview',
+    pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview',
   );
+  const [track, setTrack] = useState<Track>(() => pageTrack[page] ?? savedTrack());
   const [progress, setProgress] = useState(loadProgress);
   const [focus, setFocus] = useState<string>();
   const [sessionKey, setSessionKey] = useState(0);
+  const [pyFocus, setPyFocus] = useState<string>();
+  const [pySessionKey, setPySessionKey] = useState(0);
+  const [backendLesson, setBackendLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [settings, setSettings] = useState(false),
     [mobileMenu, setMobileMenu] = useState(false);
   const [message, setMessage] = useState(''),
@@ -66,9 +102,20 @@ export default function App() {
     }
   }, [progress]);
   useEffect(() => {
+    const owner = pageTrack[page];
+    if (owner) setTrack(owner);
+  }, [page]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(TRACK_KEY, track);
+    } catch {
+      // The track preference is a convenience; progress has its own warning.
+    }
+  }, [track]);
+  useEffect(() => {
     const listener = () => {
       const p = location.hash.slice(1);
-      if (nav.some((n) => n.id === p)) setPage(p);
+      if (pages.includes(p)) setPage(p);
     };
     window.addEventListener('hashchange', listener);
     return () => window.removeEventListener('hashchange', listener);
@@ -92,6 +139,29 @@ export default function App() {
     setSessionKey((k) => k + 1);
     navigate('study');
   };
+  const startPy = (id?: string) => {
+    setPyFocus(id);
+    setPySessionKey((k) => k + 1);
+    navigate('python-study');
+  };
+  const openBackend = (id?: string) => {
+    setBackendLesson((b) => ({ id, key: b.key + 1 }));
+    navigate('backend');
+  };
+  const switchTrack = (t: Track) => {
+    setTrack(t);
+    navigate(t === 'sql' ? 'path' : 'python');
+  };
+  const nav = navFor(track);
+  const activeNav = page === 'build' ? 'python' : page;
+  const openNav = (id: string) =>
+    id === 'study'
+      ? start()
+      : id === 'python-study'
+        ? startPy()
+        : id === 'backend'
+          ? openBackend()
+          : navigate(id);
   const record = (a: Attempt) => setProgress((p) => recordAttempt(p, a));
   const today = new Set(todayAttempts(progress).map((a) => a.questionId)).size;
   const exportData = () => {
@@ -117,28 +187,47 @@ export default function App() {
             <X size={21} />
           </button>
         </div>
-        <button className="track-switch" onClick={() => navigate('path')}>
-          <span className="sql-badge">
-            <DatabaseIcon />
-          </span>
-          <span>
-            <strong>Database learning</strong>
-            <small>SQL practice & theory</small>
-          </span>
-          <ChevronDown size={15} />
-        </button>
+        <div className="nav-label">LEARNING TRACK</div>
+        <div className="track-switcher" role="group" aria-label="Learning track">
+          <button
+            className={`track-switch ${track === 'sql' ? 'active' : ''}`}
+            aria-pressed={track === 'sql'}
+            onClick={() => switchTrack('sql')}
+          >
+            <span className="sql-badge">
+              <DatabaseIcon />
+            </span>
+            <span>
+              <strong>Database learning</strong>
+              <small>SQL practice & theory</small>
+            </span>
+          </button>
+          <button
+            className={`track-switch ${track === 'python' ? 'active' : ''}`}
+            aria-pressed={track === 'python'}
+            onClick={() => switchTrack('python')}
+          >
+            <span className="sql-badge python-badge">
+              <Code2 size={18} />
+            </span>
+            <span>
+              <strong>Python & backend</strong>
+              <small>APIs, tests, Git & Docker</small>
+            </span>
+          </button>
+        </div>
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="Main navigation">
           {nav.map((n) => (
             <button
               key={n.id}
-              className={`nav-item ${page === n.id ? 'active' : ''}`}
-              aria-current={page === n.id ? 'page' : undefined}
-              onClick={() => (n.id === 'study' ? start() : navigate(n.id))}
+              className={`nav-item ${activeNav === n.id ? 'active' : ''}`}
+              aria-current={activeNav === n.id ? 'page' : undefined}
+              onClick={() => openNav(n.id)}
             >
               <n.icon size={19} />
               <span>{n.label}</span>
-              {page === n.id && <span className="nav-active-dot" />}
+              {activeNav === n.id && <span className="nav-active-dot" />}
             </button>
           ))}
         </nav>
@@ -189,7 +278,11 @@ export default function App() {
             <span className="desktop-breadcrumb">
               Workspace<span className="breadcrumb-slash">/</span>
             </span>
-            <span>{nav.find((n) => n.id === page)?.label ?? 'Overview'}</span>
+            <span>
+              {page === 'build'
+                ? 'Build project'
+                : (nav.find((n) => n.id === page)?.label ?? 'Overview')}
+            </span>
           </div>
           <div className="topbar-right">
             <span className="saved-indicator">
@@ -220,7 +313,39 @@ export default function App() {
           ) : page === 'path' ? (
             <LearningPath progress={progress} start={start} />
           ) : page === 'theory' ? (
-            <DatabaseTheory progress={progress} onRecord={record} onSql={() => navigate('path')} />
+            <TheoryTrack
+              track={databaseTrack}
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('path')}
+            />
+          ) : page === 'backend' ? (
+            <TheoryTrack
+              key={backendLesson.key}
+              track={backendTrack}
+              initialLesson={backendLesson.id}
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('python')}
+            />
+          ) : page === 'python' || page === 'build' ? (
+            <PythonPath
+              progress={progress}
+              tab={page === 'build' ? 'build' : 'concepts'}
+              onTab={(t) => navigate(t === 'build' ? 'build' : 'python')}
+              start={startPy}
+              onToggle={(id) => setProgress((p) => toggleChecklist(p, id))}
+              onTheory={openBackend}
+            />
+          ) : page === 'python-study' ? (
+            <PythonStudy
+              key={pySessionKey}
+              progress={progress}
+              focus={pyFocus}
+              onRecord={record}
+              onExit={() => navigate('python')}
+              onRestart={() => startPy(pyFocus)}
+            />
           ) : page === 'study' ? (
             <Study
               key={sessionKey}
@@ -231,7 +356,12 @@ export default function App() {
               onRestart={() => start(focus)}
             />
           ) : (
-            <ProgressView progress={progress} start={start} onTheory={() => navigate('theory')} />
+            <ProgressView
+              progress={progress}
+              start={start}
+              startPython={startPy}
+              navigate={navigate}
+            />
           )}
         </main>
         <footer className="app-footer">
@@ -246,19 +376,11 @@ export default function App() {
         {nav.map((n) => (
           <button
             key={n.id}
-            className={page === n.id ? 'active' : ''}
-            onClick={() => (n.id === 'study' ? start() : navigate(n.id))}
+            className={activeNav === n.id ? 'active' : ''}
+            onClick={() => openNav(n.id)}
           >
             <n.icon size={20} />
-            <span>
-              {n.id === 'path'
-                ? 'Learn SQL'
-                : n.id === 'theory'
-                  ? 'Theory'
-                  : n.id === 'progress'
-                    ? 'Progress'
-                    : n.label}
-            </span>
+            <span>{n.mobile}</span>
           </button>
         ))}
       </nav>
@@ -336,8 +458,8 @@ export default function App() {
             </span>
             <p>
               Open this app in your phone browser and choose “Add to Home Screen” from the browser
-              menu. After the first visit, cached lessons and previously loaded SQL tools can work
-              offline.
+              menu. After the first visit, cached lessons and previously loaded SQL and Python tools
+              can work offline. Python downloads once, the first time you practise it.
             </p>
           </div>
           <div className="settings-section about-settings">
@@ -347,10 +469,11 @@ export default function App() {
             </span>
             <p>
               Missed or guided answers prioritize a related question. Three independently solved
-              questions build concept mastery; reviews return over time. Database theory adds
-              simpler explanations, worked examples, and step-by-step breakdowns. Both tracks count
-              toward your daily goal and share this backup. This version uses curated lessons and
-              rule-based adaptation, rather than a live AI chat tutor.
+              questions build concept mastery; reviews return over time. The theory tracks add
+              simpler explanations, worked examples, and step-by-step breakdowns. Python exercises
+              are graded by running real tests in your browser. Every track counts toward your daily
+              goal and shares this backup. This version uses curated lessons and rule-based
+              adaptation, rather than a live AI chat tutor.
             </p>
             <a href="https://www.sqlite.org/lang.html" target="_blank" rel="noreferrer">
               SQLite language reference

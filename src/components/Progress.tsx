@@ -1,19 +1,27 @@
-import { BarChart3, CheckCircle2, Clock3, Flame, Sparkles } from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock3, Code2, Flame, Sparkles } from 'lucide-react';
 import { topics, topicById, questionById } from '../data/curriculum';
 import { dueTopics, localDay, mastery, streak, topicProgress } from '../lib/progress';
 import type { Progress as ProgressData } from '../lib/types';
 import { ProgressBar, SectionTitle, Status } from './ui';
-import { theoryLessons, theoryLessonById, theoryQuestionById } from '../data/theory';
+import { theoryLessons } from '../data/theory';
+import { allTheoryLessonById, allTheoryQuestionById, backendTrack } from '../data/theory-tracks';
+import { pyQuestionById, pyTopicById, pyTopics } from '../data/python-curriculum';
+import { buildChecklistIds } from '../data/build-project';
 import { theoryDue, theoryMastery } from '../lib/theory-progress';
+import { pyDue, pyMastery } from '../lib/python-progress';
 export default function Progress({
   progress,
   start,
-  onTheory,
+  startPython,
+  navigate,
 }: {
   progress: ProgressData;
   start: (focus?: string) => void;
-  onTheory: () => void;
+  startPython: (focus?: string) => void;
+  navigate: (page: string) => void;
 }) {
+  const backendLessons = backendTrack.lessons;
+  const pyMastered = pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
   const independent = progress.attempts.filter((a) => a.correct && !a.assisted).length;
   const accuracy = progress.attempts.length
     ? Math.round((independent / progress.attempts.length) * 100)
@@ -82,8 +90,26 @@ export default function Progress({
             tracks count toward your daily goal and activity history.
           </p>
         </div>
-        <button className="button secondary" onClick={onTheory}>
+        <button className="button secondary" onClick={() => navigate('theory')}>
           Open theory progress
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon sage">
+          <Code2 size={22} />
+        </span>
+        <div>
+          <h2>Python and backend progress</h2>
+          <p>
+            {pyMastered} of {pyTopics.length} Python concepts mastered · {pyDue(progress).length} to
+            revisit · {backendLessons.filter((l) => theoryMastery(progress, l.id) === 100).length}{' '}
+            of {backendLessons.length} backend theory lessons mastered ·{' '}
+            {(progress.checklist ?? []).length} of {buildChecklistIds.length} build project checks
+            ticked.
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('python')}>
+          Open the Python path
         </button>
       </section>
       <div className="progress-layout">
@@ -148,6 +174,25 @@ export default function Progress({
           );
         })}
       </div>
+      <SectionTitle eyebrow="PYTHON AND BACKEND" title="Your Python concept map" />
+      <div className="concept-map">
+        {pyTopics.map((t) => {
+          const p = topicProgress(progress, t.id);
+          return (
+            <button className="concept-map-row" key={t.id} onClick={() => startPython(t.id)}>
+              <div>
+                <strong>{t.title}</strong>
+                <span>
+                  {t.level}
+                  {p.needsReview ? ' · Review recommended' : ''}
+                </span>
+              </div>
+              <ProgressBar value={pyMastery(progress, t.id)} />
+              <Status value={pyMastery(progress, t.id)} />
+            </button>
+          );
+        })}
+      </div>
       <SectionTitle title="Recent practice" />
       {progress.attempts.length ? (
         <div className="history-list">
@@ -161,10 +206,15 @@ export default function Progress({
                 </span>
                 <div>
                   <strong>
-                    {questionById[a.questionId]?.title ?? theoryQuestionById[a.questionId]?.prompt}
+                    {questionById[a.questionId]?.title ??
+                      pyQuestionById[a.questionId]?.title ??
+                      allTheoryQuestionById[a.questionId]?.prompt}
                   </strong>
                   <span>
-                    {topicById[a.topicId]?.title ?? theoryLessonById[a.topicId]?.title} ·{' '}
+                    {topicById[a.topicId]?.title ??
+                      pyTopicById[a.topicId]?.title ??
+                      allTheoryLessonById[a.topicId]?.title}{' '}
+                    ·{' '}
                     {a.correct
                       ? a.assisted
                         ? 'Guided success'
@@ -186,8 +236,9 @@ export default function Progress({
         </div>
       )}
       <p className="metric-note">
-        Mastery means solving all three questions in a concept without help. This is a practice
-        signal, not a guarantee of interview readiness.
+        Mastery means solving all three questions in a concept without help. Build project checks
+        are your own record and do not count as mastery. This is a practice signal, not a guarantee
+        of interview readiness.
       </p>
     </div>
   );

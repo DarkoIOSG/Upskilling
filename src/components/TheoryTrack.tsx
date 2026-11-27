@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,24 +11,22 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import { theoryLessons, theoryLessonById, theoryModules, theoryQuestions } from '../data/theory';
-import { theoryBooks, theoryReadings, theoryReadingById } from '../data/theory-sources';
 import { nextTheoryQuestion, theoryDue, theoryMastery } from '../lib/theory-progress';
 import { topicProgress } from '../lib/progress';
 import type { Attempt, Progress } from '../lib/types';
-import type { TheoryLesson } from '../lib/theory-types';
+import type { TheoryLesson, TheoryTrackConfig } from '../lib/theory-types';
 import { ProgressBar } from './ui';
 
-function ReadingLinks({ lesson }: { lesson: TheoryLesson }) {
+function ReadingLinks({ lesson, track }: { lesson: TheoryLesson; track: TheoryTrackConfig }) {
   return (
     <div className="theory-readings">
       <strong>Read the source</strong>
       {lesson.readings.map((id) => {
-        const reading = theoryReadingById[id];
+        const reading = track.readings.find((r) => r.id === id)!;
+        const book = track.books.find((b) => b.id === reading.book)!;
         return (
           <a key={id} href={reading.url} target="_blank" rel="noreferrer">
-            {reading.book === 'design' ? 'Database Design' : 'Database Architecture'} ·{' '}
-            {reading.label}
+            {book.short} · {reading.label}
             <ArrowUpRight size={14} />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
@@ -98,16 +96,19 @@ function Explain({
 
 function TheoryReader({
   lesson,
+  track,
   onBack,
   onStart,
   onRead,
 }: {
   lesson: TheoryLesson;
+  track: TheoryTrackConfig;
   onBack: () => void;
   onStart: (id: string) => void;
   onRead: (id: string) => void;
 }) {
-  const index = theoryLessons.findIndex((l) => l.id === lesson.id);
+  const lessons = track.lessons;
+  const index = lessons.findIndex((l) => l.id === lesson.id);
   return (
     <div className="theory-reader" key={lesson.id}>
       <button className="text-button" onClick={onBack}>
@@ -115,7 +116,7 @@ function TheoryReader({
       </button>
       <article className="white-card theory-lesson">
         <span className="eyebrow">
-          LESSON {index + 1} OF {theoryLessons.length} · {lesson.module}
+          LESSON {index + 1} OF {lessons.length} · {lesson.module}
         </span>
         <h2>{lesson.title}</h2>
         <div className="theory-objectives">
@@ -140,7 +141,7 @@ function TheoryReader({
             example, and name a case where it matters. Then close the notes and try the questions.
           </p>
         </div>
-        <ReadingLinks lesson={lesson} />
+        <ReadingLinks lesson={lesson} track={track} />
         <button className="button primary" onClick={() => onStart(lesson.id)}>
           Practice this lesson <ArrowRight size={16} />
         </button>
@@ -149,14 +150,14 @@ function TheoryReader({
         <button
           className="button secondary"
           disabled={index === 0}
-          onClick={() => onRead(theoryLessons[index - 1].id)}
+          onClick={() => onRead(lessons[index - 1].id)}
         >
           <ArrowLeft size={15} /> Previous lesson
         </button>
         <button
           className="button secondary"
-          disabled={index === theoryLessons.length - 1}
-          onClick={() => onRead(theoryLessons[index + 1].id)}
+          disabled={index === lessons.length - 1}
+          onClick={() => onRead(lessons[index + 1].id)}
         >
           Next lesson <ArrowRight size={15} />
         </button>
@@ -167,6 +168,7 @@ function TheoryReader({
 
 function TheoryPractice({
   progress,
+  track,
   focus,
   onRecord,
   onExit,
@@ -174,6 +176,7 @@ function TheoryPractice({
   onRestart,
 }: {
   progress: Progress;
+  track: TheoryTrackConfig;
   focus?: string;
   onRecord: (a: Attempt) => void;
   onExit: () => void;
@@ -181,7 +184,13 @@ function TheoryPractice({
   onRestart: () => void;
 }) {
   const id = useId();
-  const [question, setQuestion] = useState(() => nextTheoryQuestion(progress, [], focus));
+  const lessonById = useMemo(
+    () => Object.fromEntries(track.lessons.map((l) => [l.id, l])),
+    [track.lessons],
+  );
+  const next = (seen: string[]) =>
+    nextTheoryQuestion(progress, seen, focus, Date.now(), track.lessons);
+  const [question, setQuestion] = useState(() => next([]));
   const [selected, setSelected] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ correct: boolean; assisted: boolean } | null>(null);
   const [assisted, setAssisted] = useState(false);
@@ -192,8 +201,8 @@ function TheoryPractice({
   const [notice, setNotice] = useState('');
   const checkLock = useRef(false);
   const questionHeading = useRef<HTMLHeadingElement>(null);
-  const limit = focus ? theoryLessonById[focus].checks.length : 5;
-  const lesson = theoryLessonById[question.lessonId];
+  const limit = focus ? lessonById[focus].checks.length : 5;
+  const lesson = lessonById[question.lessonId];
   const retry = () => {
     setSelected(null);
     setFeedback(null);
@@ -225,7 +234,7 @@ function TheoryPractice({
       setFinished(true);
       return;
     }
-    setQuestion(nextTheoryQuestion(progress, seen, focus));
+    setQuestion(next(seen));
     setSelected(null);
     setFeedback(null);
     setAssisted(false);
@@ -255,7 +264,7 @@ function TheoryPractice({
             <strong>Give these ideas another look</strong>
             {revisit.map((lessonId) => (
               <button className="text-button" key={lessonId} onClick={() => onRead(lessonId)}>
-                {theoryLessonById[lessonId].title}
+                {lessonById[lessonId].title}
                 <ArrowRight size={14} />
               </button>
             ))}
@@ -406,46 +415,49 @@ function TheoryPractice({
   );
 }
 
-function SourceLibrary({ onRead }: { onRead: (id: string) => void }) {
+function SourceLibrary({
+  track,
+  onRead,
+}: {
+  track: TheoryTrackConfig;
+  onRead: (id: string) => void;
+}) {
   return (
     <div className="theory-library">
       <div className="theory-coverage-note">
         <BookOpen size={22} />
         <div>
           <h2>Your free reading library</h2>
-          <p>
-            Every chapter and appendix in Database Design and every major section in Architecture
-            has a lesson mapping below. These are study-guide introductions and original checks; the
-            books provide the full treatment, detailed examples, and additional exercises. Neither
-            is an industry certification standard.
-          </p>
+          <p>{track.libraryText}</p>
         </div>
       </div>
-      {theoryBooks.map((book) => (
-        <section className="white-card theory-book" key={book.id}>
-          <span className="eyebrow">FREE AUTHOR / PUBLISHER SOURCE</span>
-          <h2>{book.title}</h2>
-          <p>{book.authors}</p>
-          <p>{book.description}</p>
-          <a
-            className="button secondary theory-book-link"
-            href={book.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Read the free {book.id === 'design' ? 'textbook' : 'monograph'}
-            <ArrowUpRight size={15} />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <details open>
-            <summary>
-              Chapter and section coverage ·{' '}
-              {theoryReadings.filter((r) => r.book === book.id).length} mapped units
-            </summary>
-            <div className="theory-coverage">
-              {theoryReadings
-                .filter((r) => r.book === book.id)
-                .map((r) => (
+      {track.books.map((book) => {
+        const units = track.readings.filter((r) => r.book === book.id);
+        return (
+          <section className="white-card theory-book" key={book.id}>
+            <span className="eyebrow">
+              {book.kind === 'book' ? 'FREE AUTHOR / PUBLISHER SOURCE' : 'OFFICIAL GUIDE'}
+            </span>
+            <h2>{book.title}</h2>
+            <p>{book.authors}</p>
+            <p>{book.description}</p>
+            <a
+              className="button secondary theory-book-link"
+              href={book.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {book.linkLabel}
+              <ArrowUpRight size={15} />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            <details open={book.kind === 'book'}>
+              <summary>
+                {book.kind === 'book' ? 'Chapter and section coverage' : 'Mapped pages'} ·{' '}
+                {units.length} mapped units
+              </summary>
+              <div className="theory-coverage">
+                {units.map((r) => (
                   <div className="theory-coverage-row" key={r.id}>
                     <a href={r.url} target="_blank" rel="noreferrer">
                       {r.label}
@@ -453,7 +465,7 @@ function SourceLibrary({ onRead }: { onRead: (id: string) => void }) {
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                     <div>
-                      {theoryLessons
+                      {track.lessons
                         .filter((l) => l.readings.includes(r.id))
                         .map((l) => (
                           <button className="text-button" key={l.id} onClick={() => onRead(l.id)}>
@@ -464,69 +476,80 @@ function SourceLibrary({ onRead }: { onRead: (id: string) => void }) {
                     </div>
                   </div>
                 ))}
-            </div>
-          </details>
-          <p className="metric-note">
-            {book.license}{' '}
-            <a href={book.licenseUrl} target="_blank" rel="noreferrer">
-              {book.id === 'design' ? 'License details' : 'MIT reading assignment'}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </p>
+              </div>
+            </details>
+            <p className="metric-note">
+              {book.license}{' '}
+              <a href={book.licenseUrl} target="_blank" rel="noreferrer">
+                {book.licenseLabel}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          </section>
+        );
+      })}
+      {track.further && (
+        <section className="white-card theory-book theory-further">
+          <span className="eyebrow">OPTIONAL · PAID</span>
+          <h2>{track.further.title}</h2>
+          <p>{track.further.text}</p>
+          <ul>
+            {track.further.items.map((item) => (
+              <li key={item.title}>
+                <a href={item.url} target="_blank" rel="noreferrer">
+                  {item.title}
+                  <ArrowUpRight size={13} />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <small>{item.authors}</small>
+                <span>{item.why}</span>
+              </li>
+            ))}
+          </ul>
         </section>
-      ))}
-      <div className="white-card theory-book">
-        <h2>Current implementation references</h2>
-        <p>
-          Engine behavior can differ from the general theory. These official PostgreSQL references
-          supplement the historical systems text.
-        </p>
-        <a
-          href="https://www.postgresql.org/docs/current/transaction-iso.html"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Transaction isolation ↗
-        </a>
-        {' · '}
-        <a
-          href="https://www.postgresql.org/docs/current/wal-intro.html"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Write-ahead logging ↗
-        </a>
-        {' · '}
-        <a
-          href="https://www.postgresql.org/docs/current/different-replication-solutions.html"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Replication choices ↗
-        </a>
-      </div>
+      )}
+      {track.references && (
+        <div className="white-card theory-book">
+          <h2>{track.references.title}</h2>
+          <p>{track.references.text}</p>
+          {track.references.links.map((link, i) => (
+            <span key={link.url}>
+              {i > 0 && ' · '}
+              <a href={link.url} target="_blank" rel="noreferrer">
+                {link.label}
+              </a>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-export default function DatabaseTheory({
+export default function TheoryTrack({
+  track,
   progress,
   onRecord,
-  onSql,
+  onBridge,
+  initialLesson,
 }: {
+  track: TheoryTrackConfig;
   progress: Progress;
   onRecord: (a: Attempt) => void;
-  onSql: () => void;
+  onBridge: () => void;
+  initialLesson?: string;
 }) {
   const [mode, setMode] = useState<'lessons' | 'practice' | 'books'>('lessons');
-  const [lessonId, setLessonId] = useState<string | null>(null);
+  const [lessonId, setLessonId] = useState<string | null>(initialLesson ?? null);
   const [filter, setFilter] = useState('All modules');
   const [search, setSearch] = useState('');
   const [focus, setFocus] = useState<string>();
   const [session, setSession] = useState(0);
   const viewHeading = useRef<HTMLHeadingElement>(null);
-  const due = theoryDue(progress);
-  const mastered = theoryLessons.filter((l) => theoryMastery(progress, l.id) === 100).length;
+  const lessons = track.lessons;
+  const questionCount = lessons.reduce((n, l) => n + l.checks.length, 0);
+  const due = theoryDue(progress, Date.now(), lessons);
+  const mastered = lessons.filter((l) => theoryMastery(progress, l.id) === 100).length;
   const scroll = () =>
     requestAnimationFrame(() => {
       window.scrollTo(0, 0);
@@ -549,22 +572,23 @@ export default function DatabaseTheory({
     setLessonId(null);
     scroll();
   };
-  const filtered = theoryLessons.filter(
+  const filtered = lessons.filter(
     (l) =>
       (filter === 'All modules' || l.module === filter) &&
       `${l.title} ${l.objectives.join(' ')} ${l.body}`.toLowerCase().includes(search.toLowerCase()),
   );
+  const current = lessonId ? lessons.find((l) => l.id === lessonId) : undefined;
   return (
     <div className="page-enter theory-page">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">UNDERSTAND THE SYSTEM BEHIND THE SQL</span>
+          <span className="eyebrow">{track.eyebrow}</span>
           <h1 ref={viewHeading} tabIndex={-1}>
-            Database <span>theory.</span>
+            {track.title[0]} <span>{track.title[1]}</span>
           </h1>
           <p>
-            {theoryLessons.length} lessons · {theoryQuestions.length} questions · Read, explain it
-            back, and revisit what needs practice.
+            {lessons.length} lessons · {questionCount} questions · Read, explain it back, and
+            revisit what needs practice.
           </p>
         </div>
         <span className="track-pill">
@@ -592,6 +616,7 @@ export default function DatabaseTheory({
         <TheoryPractice
           key={session}
           progress={progress}
+          track={track}
           focus={focus}
           onRecord={onRecord}
           onExit={back}
@@ -599,11 +624,12 @@ export default function DatabaseTheory({
           onRestart={() => start(focus)}
         />
       ) : mode === 'books' ? (
-        <SourceLibrary onRead={read} />
-      ) : lessonId ? (
+        <SourceLibrary track={track} onRead={read} />
+      ) : current ? (
         <TheoryReader
-          key={lessonId}
-          lesson={theoryLessonById[lessonId]}
+          key={current.id}
+          lesson={current}
+          track={track}
           onBack={back}
           onStart={start}
           onRead={read}
@@ -619,7 +645,7 @@ export default function DatabaseTheory({
                   : 'Understand why, not only how.'}
               </h2>
               <p>
-                {mastered} of {theoryLessons.length} lessons mastered · Missed answers get another
+                {mastered} of {lessons.length} lessons mastered · Missed answers get another
                 explanation and return in review. Independent answers extend your review interval.
               </p>
             </div>
@@ -633,7 +659,7 @@ export default function DatabaseTheory({
               <Search size={17} />
               <input
                 aria-label="Search theory lessons"
-                placeholder="Find keys, normalization, recovery…"
+                placeholder={track.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -645,19 +671,21 @@ export default function DatabaseTheory({
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
               >
-                {['All modules', ...theoryModules].map((m) => (
+                {['All modules', ...track.modules].map((m) => (
                   <option key={m}>{m}</option>
                 ))}
               </select>
             </label>
           </div>
-          {theoryModules.map((module) => {
+          {track.modules.map((module) => {
             const rows = filtered.filter((l) => l.module === module);
             return (
               rows.length > 0 && (
                 <section className="path-section" key={module}>
                   <div className="path-level-heading">
-                    <span className="level-number">0{theoryModules.indexOf(module) + 1}</span>
+                    <span className="level-number">
+                      {String(track.modules.indexOf(module) + 1).padStart(2, '0')}
+                    </span>
                     <div>
                       <h2>{module}</h2>
                       <p>{rows.length} lessons · Original questions with explanations</p>
@@ -741,13 +769,10 @@ export default function DatabaseTheory({
           <div className="theory-coverage-note">
             <GraduationCap size={24} />
             <div>
-              <h2>Connect the ideas to real SQL</h2>
-              <p>
-                The theory track builds concepts. Use the SQL track to practise executable queries,
-                inspect results, and test edge cases.
-              </p>
-              <button className="text-button" onClick={onSql}>
-                Open SQL learning path
+              <h2>{track.bridge.title}</h2>
+              <p>{track.bridge.text}</p>
+              <button className="text-button" onClick={onBridge}>
+                {track.bridge.action}
                 <ArrowRight size={15} />
               </button>
             </div>

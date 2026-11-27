@@ -10,12 +10,7 @@ export interface TheoryCheck {
 export interface TheoryLesson {
   id: string;
   title: string;
-  module:
-    | 'Design foundations'
-    | 'Modelling and normalization'
-    | 'SQL and applied design'
-    | 'Inside the database'
-    | 'Transactions and operations';
+  module: string;
   readings: string[];
   objectives: string[];
   body: string;
@@ -28,9 +23,44 @@ export interface TheoryLesson {
 
 export interface TheoryReading {
   id: string;
-  book: 'design' | 'architecture';
+  book: string;
   label: string;
   url: string;
+}
+
+export interface TheoryBook {
+  id: string;
+  title: string;
+  authors: string;
+  url: string;
+  description: string;
+  license: string;
+  licenseUrl: string;
+  licenseLabel: string;
+  // Short name used in "Read the source" links, and the main link text.
+  short: string;
+  linkLabel: string;
+  kind: 'book' | 'guide';
+}
+
+// Everything a theory screen needs: lessons, sources and the track's wording.
+export interface TheoryTrackConfig {
+  id: 'database' | 'backend';
+  lessons: TheoryLesson[];
+  modules: readonly string[];
+  books: readonly TheoryBook[];
+  readings: TheoryReading[];
+  eyebrow: string;
+  title: [string, string];
+  searchPlaceholder: string;
+  libraryText: string;
+  references?: { title: string; text: string; links: { label: string; url: string }[] };
+  further?: {
+    title: string;
+    text: string;
+    items: { title: string; authors: string; url: string; why: string }[];
+  };
+  bridge: { title: string; text: string; action: string };
 }
 
 export type CheckInput = [
@@ -40,21 +70,37 @@ export type CheckInput = [
   explanation: string,
 ];
 
-export function defineLesson(
+// Questions are written with options in whatever order reads naturally. To keep
+// the correct answer from settling in one position, balanced banks rotate each
+// question's options by an amount derived from its stable id (FNV-1a hash), so
+// the order never changes between visits and shows no repeating pattern.
+export function balanceOptions<T extends { options: [string, string, string]; answer: number }>(
   id: string,
-  title: string,
-  module: TheoryLesson['module'],
-  readings: string[],
-  objectives: string[],
-  body: string,
-  simple: string,
-  example: string,
-  steps: TheoryLesson['steps'],
-  pitfall: string,
-  checks: [CheckInput, CheckInput, CheckInput],
-): TheoryLesson {
-  return {
-    id: `db-${id}`,
+  check: T,
+): T {
+  let hash = 2166136261;
+  for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  const shift = hash % 3;
+  const options = [0, 1, 2].map((k) => check.options[(k + shift) % 3]) as [string, string, string];
+  return { ...check, options, answer: (check.answer - shift + 3) % 3 };
+}
+
+export const lessonFactory =
+  (prefix: string, balanced = false) =>
+  (
+    id: string,
+    title: string,
+    module: string,
+    readings: string[],
+    objectives: string[],
+    body: string,
+    simple: string,
+    example: string,
+    steps: TheoryLesson['steps'],
+    pitfall: string,
+    checks: [CheckInput, CheckInput, CheckInput],
+  ): TheoryLesson => ({
+    id: `${prefix}-${id}`,
     title,
     module,
     readings,
@@ -64,13 +110,18 @@ export function defineLesson(
     example,
     steps,
     pitfall,
-    checks: checks.map(([prompt, options, answer, explanation], i) => ({
-      id: `db-${id}-${i + 1}`,
-      lessonId: `db-${id}`,
-      prompt,
-      options,
-      answer,
-      explanation,
-    })),
-  };
-}
+    checks: checks.map(([prompt, options, answer, explanation], i) => {
+      const check = {
+        id: `${prefix}-${id}-${i + 1}`,
+        lessonId: `${prefix}-${id}`,
+        prompt,
+        options,
+        answer,
+        explanation,
+      };
+      return balanced ? balanceOptions(check.id, check) : check;
+    }),
+  });
+
+// Database lessons keep their original db- identities for saved progress.
+export const defineLesson = lessonFactory('db');
