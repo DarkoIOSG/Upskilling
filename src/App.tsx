@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BarChart3,
   BookOpen,
+  BrainCircuit,
   Check,
   Code2,
   Download,
@@ -10,7 +11,9 @@ import {
   LayoutDashboard,
   Leaf,
   Menu,
+  MessagesSquare,
   MonitorSmartphone,
+  RotateCcw,
   Settings2,
   ShieldCheck,
   Sigma,
@@ -26,13 +29,15 @@ import TheoryTrack from './components/TheoryTrack';
 import PythonPath from './components/PythonPath';
 import PythonStudy from './components/PythonStudy';
 import MathPath from './components/MathPath';
+import InterviewPrep from './components/InterviewPrep';
 import { Brand, Modal, ProgressBar } from './components/ui';
 import { mathCodeTrack } from './data/code-tracks';
-import { backendTrack, databaseTrack, mathTrack } from './data/theory-tracks';
+import { backendTrack, databaseTrack, dlTrack, mathTrack } from './data/theory-tracks';
 import {
   emptyProgress,
   loadProgress,
   parseProgress,
+  setInterviewReady,
   STORAGE_KEY,
   todayAttempts,
   toggleChecklist,
@@ -40,8 +45,8 @@ import {
 import type { Attempt } from './lib/types';
 import { recordAttempt } from './lib/progress';
 
-type Track = 'sql' | 'python' | 'math';
-const tracks: Track[] = ['sql', 'python', 'math'];
+type Track = 'sql' | 'python' | 'math' | 'dl';
+const tracks: Track[] = ['sql', 'python', 'math', 'dl'];
 const TRACK_KEY = 'upskilling.track';
 // Overview and progress are shared; the middle items follow the chosen track.
 const trackNav = {
@@ -60,6 +65,11 @@ const trackNav = {
     { id: 'math-theory', label: 'Math theory', mobile: 'Theory', icon: GraduationCap },
     { id: 'math-study', label: 'Practice', mobile: 'Practice', icon: Code2 },
   ],
+  dl: [
+    { id: 'dl', label: 'Deep learning', mobile: 'Learn DL', icon: BookOpen },
+    { id: 'dl-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
+    { id: 'dl-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
+  ],
 };
 const pageTrack: Record<string, Track> = {
   path: 'sql',
@@ -72,8 +82,16 @@ const pageTrack: Record<string, Track> = {
   math: 'math',
   'math-theory': 'math',
   'math-study': 'math',
+  dl: 'dl',
+  'dl-interview': 'dl',
+  'dl-review': 'dl',
 };
-const trackHome: Record<Track, string> = { sql: 'path', python: 'python', math: 'math' };
+const trackHome: Record<Track, string> = {
+  sql: 'path',
+  python: 'python',
+  math: 'math',
+  dl: 'dl',
+};
 const pages = ['overview', 'progress', ...Object.keys(pageTrack)];
 const navFor = (track: Track) => [
   { id: 'overview', label: 'Overview', mobile: 'Overview', icon: LayoutDashboard },
@@ -102,6 +120,7 @@ export default function App() {
   const [mathFocus, setMathFocus] = useState<string>();
   const [mathSessionKey, setMathSessionKey] = useState(0);
   const [mathTheoryKey, setMathTheoryKey] = useState(0);
+  const [dlLesson, setDlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [settings, setSettings] = useState(false),
     [mobileMenu, setMobileMenu] = useState(false);
   const [message, setMessage] = useState(''),
@@ -174,6 +193,10 @@ export default function App() {
     setMathTheoryKey((k) => k + 1);
     navigate('math-theory');
   };
+  const openDl = (id?: string) => {
+    setDlLesson((d) => ({ id, key: d.key + 1 }));
+    navigate('dl');
+  };
   const switchTrack = (t: Track) => {
     setTrack(t);
     navigate(trackHome[t]);
@@ -191,7 +214,9 @@ export default function App() {
             ? startMath()
             : id === 'math-theory'
               ? openMathTheory()
-              : navigate(id);
+              : id === 'dl'
+                ? openDl()
+                : navigate(id);
   const record = (a: Attempt) => setProgress((p) => recordAttempt(p, a));
   const today = new Set(todayAttempts(progress).map((a) => a.questionId)).size;
   const exportData = () => {
@@ -256,6 +281,19 @@ export default function App() {
             <span>
               <strong>Math for ML</strong>
               <small>Linear algebra to Adam</small>
+            </span>
+          </button>
+          <button
+            className={`track-switch ${track === 'dl' ? 'active' : ''}`}
+            aria-pressed={track === 'dl'}
+            onClick={() => switchTrack('dl')}
+          >
+            <span className="sql-badge dl-badge">
+              <BrainCircuit size={18} />
+            </span>
+            <span>
+              <strong>Deep learning</strong>
+              <small>Theory & interview prep</small>
             </span>
           </button>
         </div>
@@ -408,6 +446,33 @@ export default function App() {
               onRecord={record}
               onExit={() => navigate('math')}
               onRestart={() => startMath(mathFocus)}
+            />
+          ) : page === 'dl' ? (
+            <TheoryTrack
+              key={dlLesson.key}
+              track={dlTrack}
+              initialLesson={dlLesson.id}
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('dl-interview')}
+              onInterview={() => navigate('dl-interview')}
+            />
+          ) : page === 'dl-review' ? (
+            <TheoryTrack
+              track={dlTrack}
+              initialMode="practice"
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('dl-interview')}
+              onInterview={() => navigate('dl-interview')}
+            />
+          ) : page === 'dl-interview' ? (
+            <InterviewPrep
+              track={dlTrack}
+              progress={progress}
+              onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
+              onLessons={() => openDl()}
+              onReadLesson={(id) => openDl(id)}
             />
           ) : page === 'study' ? (
             <Study

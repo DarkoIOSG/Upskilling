@@ -2,6 +2,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  BrainCircuit,
   Check,
   ChevronRight,
   Clock3,
@@ -24,7 +25,7 @@ import { pyQuestions, pyTopics } from '../data/python-curriculum';
 import { backendLessons } from '../data/backend-theory';
 import { pyDue, pyMastery } from '../lib/python-progress';
 import { mathCodeTrack } from '../data/code-tracks';
-import { mathTrack } from '../data/theory-tracks';
+import { dlTrack, mathTrack } from '../data/theory-tracks';
 export default function Dashboard({
   progress,
   start,
@@ -62,7 +63,9 @@ export default function Dashboard({
           <h1>
             A little better, <span>every day.</span>
           </h1>
-          <p>Big goals. Small steps. Build your SQL, Python, backend and math skills.</p>
+          <p>
+            Big goals. Small steps. Build your SQL, Python, backend, math and deep learning skills.
+          </p>
         </div>
         <span className="date-chip">
           {new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
@@ -129,6 +132,31 @@ export default function Dashboard({
         </div>
         <button className="button secondary" onClick={() => navigate('math')}>
           Explore math for ML
+          <ArrowRight size={16} />
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon dl-icon">
+          <BrainCircuit size={23} />
+        </span>
+        <div>
+          <span className="eyebrow">NEW LEARNING TRACK</span>
+          <h2>Deep learning, explained and interview-ready.</h2>
+          <p>
+            {dlTrack.lessons.length} lessons on backpropagation, initialization, normalization,
+            regularization, generalization and scaling laws ·{' '}
+            {dlTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
+            questions with model answers ·{' '}
+            {dlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
+            mastered
+            {theoryDue(progress, Date.now(), dlTrack.lessons).length
+              ? ` · ${theoryDue(progress, Date.now(), dlTrack.lessons).length} to revisit`
+              : ''}
+            .
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('dl')}>
+          Explore deep learning
           <ArrowRight size={16} />
         </button>
       </section>

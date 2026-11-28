@@ -8,9 +8,11 @@ import {
   Clock3,
   GraduationCap,
   Lightbulb,
+  MessagesSquare,
   RotateCcw,
   Search,
 } from 'lucide-react';
+import { InterviewCard } from './InterviewPrep';
 import { nextTheoryQuestion, theoryDue, theoryMastery } from '../lib/theory-progress';
 import { topicProgress } from '../lib/progress';
 import type { Attempt, Progress } from '../lib/types';
@@ -100,12 +102,14 @@ function TheoryReader({
   onBack,
   onStart,
   onRead,
+  onInterview,
 }: {
   lesson: TheoryLesson;
   track: TheoryTrackConfig;
   onBack: () => void;
   onStart: (id: string) => void;
   onRead: (id: string) => void;
+  onInterview?: () => void;
 }) {
   const lessons = track.lessons;
   const index = lessons.findIndex((l) => l.id === lesson.id);
@@ -141,6 +145,25 @@ function TheoryReader({
             example, and name a case where it matters. Then close the notes and try the questions.
           </p>
         </div>
+        {lesson.interview && (
+          <section className="interview-section" aria-label="Interview questions">
+            <h3>
+              <MessagesSquare size={18} /> Interview questions
+            </h3>
+            <p>
+              Questions an interviewer could ask about this lesson. They are for practice and are
+              not graded.
+            </p>
+            {lesson.interview.map((q) => (
+              <InterviewCard key={q.id} question={q} />
+            ))}
+            {onInterview && (
+              <button className="text-button" onClick={onInterview}>
+                Practise all of them in interview prep <ArrowRight size={14} />
+              </button>
+            )}
+          </section>
+        )}
         <ReadingLinks lesson={lesson} track={track} />
         <button className="button primary" onClick={() => onStart(lesson.id)}>
           Practice this lesson <ArrowRight size={16} />
@@ -436,11 +459,12 @@ function SourceLibrary({
         return (
           <section className="white-card theory-book" key={book.id}>
             <span className="eyebrow">
-              {book.kind === 'book'
-                ? 'FREE AUTHOR / PUBLISHER SOURCE'
-                : book.kind === 'reference'
-                  ? 'FREE PAPERS AND NOTES'
-                  : 'OFFICIAL GUIDE'}
+              {book.eyebrow ??
+                (book.kind === 'book'
+                  ? 'FREE AUTHOR / PUBLISHER SOURCE'
+                  : book.kind === 'reference'
+                    ? 'FREE PAPERS AND NOTES'
+                    : 'OFFICIAL GUIDE')}
             </span>
             <h2>{book.title}</h2>
             <p>{book.authors}</p>
@@ -536,14 +560,21 @@ export default function TheoryTrack({
   onRecord,
   onBridge,
   initialLesson,
+  initialMode = 'lessons',
+  onInterview,
 }: {
   track: TheoryTrackConfig;
   progress: Progress;
   onRecord: (a: Attempt) => void;
   onBridge: () => void;
   initialLesson?: string;
+  initialMode?: 'lessons' | 'practice';
+  // Shown as a tab when the track has open interview questions.
+  onInterview?: () => void;
 }) {
-  const [mode, setMode] = useState<'lessons' | 'practice' | 'books'>('lessons');
+  const [mode, setMode] = useState<'lessons' | 'practice' | 'books'>(
+    initialLesson ? 'lessons' : initialMode,
+  );
   const [lessonId, setLessonId] = useState<string | null>(initialLesson ?? null);
   const [filter, setFilter] = useState('All modules');
   const [search, setSearch] = useState('');
@@ -552,6 +583,7 @@ export default function TheoryTrack({
   const viewHeading = useRef<HTMLHeadingElement>(null);
   const lessons = track.lessons;
   const questionCount = lessons.reduce((n, l) => n + l.checks.length, 0);
+  const interviewCount = lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0);
   const due = theoryDue(progress, Date.now(), lessons);
   const mastered = lessons.filter((l) => theoryMastery(progress, l.id) === 100).length;
   const scroll = () =>
@@ -591,8 +623,9 @@ export default function TheoryTrack({
             {track.title[0]} <span>{track.title[1]}</span>
           </h1>
           <p>
-            {lessons.length} lessons · {questionCount} questions · Read, explain it back, and
-            revisit what needs practice.
+            {lessons.length} lessons · {questionCount} questions
+            {interviewCount ? ` · ${interviewCount} interview questions` : ''} · Read, explain it
+            back, and revisit what needs practice.
           </p>
         </div>
         <span className="track-pill">
@@ -615,6 +648,11 @@ export default function TheoryTrack({
         >
           <ArrowUpRight size={16} /> Books & coverage
         </button>
+        {onInterview && interviewCount > 0 && (
+          <button aria-pressed={false} onClick={onInterview}>
+            <MessagesSquare size={16} /> Interview prep
+          </button>
+        )}
       </div>
       {mode === 'practice' ? (
         <TheoryPractice
@@ -637,6 +675,7 @@ export default function TheoryTrack({
           onBack={back}
           onStart={start}
           onRead={read}
+          onInterview={onInterview}
         />
       ) : (
         <>

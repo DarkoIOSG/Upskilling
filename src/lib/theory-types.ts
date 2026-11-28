@@ -7,6 +7,16 @@ export interface TheoryCheck {
   explanation: string;
 }
 
+// An open interview question: the learner answers aloud, then compares with the
+// points a strong answer covers and a likely follow-up. Self-rated only.
+export interface InterviewQuestion {
+  id: string;
+  lessonId: string;
+  question: string;
+  points: string[];
+  followUp: { question: string; answer: string };
+}
+
 export interface TheoryLesson {
   id: string;
   title: string;
@@ -19,6 +29,7 @@ export interface TheoryLesson {
   steps: [string, string, string];
   pitfall: string;
   checks: TheoryCheck[];
+  interview?: InterviewQuestion[];
 }
 
 export interface TheoryReading {
@@ -43,11 +54,13 @@ export interface TheoryBook {
   // Books carry the concepts; guides are official docs; references are papers
   // and notes that fill a gap.
   kind: 'book' | 'guide' | 'reference';
+  // Replaces the default label above the title, for example for a paid book.
+  eyebrow?: string;
 }
 
 // Everything a theory screen needs: lessons, sources and the track's wording.
 export interface TheoryTrackConfig {
-  id: 'database' | 'backend' | 'math';
+  id: 'database' | 'backend' | 'math' | 'dl';
   lessons: TheoryLesson[];
   modules: readonly string[];
   books: readonly TheoryBook[];
@@ -71,6 +84,13 @@ export type CheckInput = [
   options: [string, string, string],
   answer: number,
   explanation: string,
+];
+
+export type InterviewInput = [
+  question: string,
+  points: string[],
+  followUp: string,
+  followUpAnswer: string,
 ];
 
 // Questions are written with options in whatever order reads naturally. To keep
@@ -102,6 +122,7 @@ export const lessonFactory =
     steps: TheoryLesson['steps'],
     pitfall: string,
     checks: [CheckInput, CheckInput, CheckInput],
+    interview?: InterviewInput[],
   ): TheoryLesson => ({
     id: `${prefix}-${id}`,
     title,
@@ -123,6 +144,15 @@ export const lessonFactory =
         explanation,
       };
       return balanced ? balanceOptions(check.id, check) : check;
+    }),
+    ...(interview && {
+      interview: interview.map(([question, points, followUp, answer], i) => ({
+        id: `${prefix}-${id}-iq${i + 1}`,
+        lessonId: `${prefix}-${id}`,
+        question,
+        points,
+        followUp: { question: followUp, answer },
+      })),
     }),
   });
 

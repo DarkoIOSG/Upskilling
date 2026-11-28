@@ -61,6 +61,9 @@ export interface Progress {
   dailyGoal: number;
   // Self-reported build project steps. Optional so older backups stay valid.
   checklist?: string[];
+  // Interview questions the learner rated as ready. Self-reported, like the
+  // checklist, and never counted as mastery.
+  interview?: string[];
 }
 export interface QueryResult {
   columns: string[];

@@ -1,6 +1,8 @@
 import type { TheoryTrackConfig } from '../lib/theory-types';
 import { backendLessons, backendModules } from './backend-theory';
 import { backendBooks, backendFurtherReading, backendReadings } from './backend-theory-sources';
+import { dlLessons, dlModules } from './dl-theory';
+import { dlBooks, dlReadings } from './dl-theory-sources';
 import { mathModules, mathTheoryLessons } from './math-theory';
 import { mathBooks, mathFurtherReading, mathReadings } from './math-theory-sources';
 import { theoryLessons, theoryModules } from './theory';
@@ -89,7 +91,32 @@ export const mathTrack: TheoryTrackConfig = {
   },
 };
 
-export const allTheoryLessons = [...theoryLessons, ...backendLessons, ...mathTheoryLessons];
+export const dlTrack: TheoryTrackConfig = {
+  id: 'dl',
+  lessons: dlLessons,
+  modules: dlModules,
+  books: dlBooks,
+  readings: dlReadings,
+  eyebrow: 'UNDERSTAND IT WELL ENOUGH TO EXPLAIN IT',
+  title: ['Deep learning', 'theory.'],
+  searchPlaceholder: 'Find batch norm, double descent, Chinchilla…',
+  libraryText:
+    'Three books, used differently. Understanding Deep Learning is the main text: free, modern and clear about why things work, with each mapped section listed by its printed page in the free PDF. Bishop and Bishop’s Deep Learning: Foundations and Concepts is the more rigorous, probabilistic companion; it is a paid book, often available through a library, so its chapters are mapped by title and pages. Goodfellow, Bengio and Courville is reference only: free online and still the classic, but from 2016, before transformers, modern normalization and scaling laws. Papers carry what the books cover lightly, above all scaling laws. Lessons are original explanations and questions, not a substitute for reading.',
+  bridge: {
+    title: 'Practise explaining it out loud',
+    text: 'Every lesson has interview questions with the points a strong answer covers and a likely follow-up. Interview prep works through them one at a time and remembers which ones you can already answer.',
+    action: 'Open interview prep',
+  },
+};
+
+export const allTheoryLessons = [
+  ...theoryLessons,
+  ...backendLessons,
+  ...mathTheoryLessons,
+  ...dlLessons,
+];
+export const allInterviewQuestions = allTheoryLessons.flatMap((l) => l.interview ?? []);
+export const interviewIds = allInterviewQuestions.map((q) => q.id);
 export const allTheoryLessonById = Object.fromEntries(allTheoryLessons.map((l) => [l.id, l]));
 export const allTheoryQuestions = allTheoryLessons.flatMap((l) => l.checks);
 export const allTheoryQuestionById = Object.fromEntries(allTheoryQuestions.map((q) => [q.id, q]));

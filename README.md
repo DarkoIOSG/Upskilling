@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first learning app with three tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), and **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with four tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -27,6 +27,13 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 
 ## What works
 
+### Deep learning track
+
+- A theory and interview-preparation track focused on understanding, not implementation: **30 lessons and 90 questions** in seven modules — networks and training, backpropagation, initialization, normalization, regularization, generalization, and scaling laws. It covers, for example, why zero initialization fails and where He initialization’s factor of two comes from, batch norm’s train/inference difference and the evidence against internal covariate shift, pre-norm versus post-norm transformers, decoupled weight decay, implicit regularization, double descent, the random-labels experiment, flat minima, lottery tickets and grokking, Kaplan versus Chinchilla, data-constrained and inference-aware scaling, and the debate about emergent abilities.
+- **60 interview questions**, two per lesson, each with the points a strong answer covers and a likely follow-up with its answer. They appear in every lesson and in **Interview prep**, which works through them one at a time, filters by module and puts the questions you have not yet rated ready first. Ratings are self-reported, saved with progress and backups, and never count as mastery.
+- The graded questions, explanations, review queue and mastery rules are the same as the other theory tracks.
+- A library of **67 mapped units**: 32 sections of Prince’s _Understanding Deep Learning_ (the main text, a free PDF) listed with their printed page numbers, 5 chapters of Bishop and Bishop’s _Deep Learning: Foundations and Concepts_ (a paid book, linked by DOI with page ranges), 4 chapters of Goodfellow, Bengio and Courville’s _Deep Learning_ (labelled reference only), and 26 papers. The scaling-laws module rests on the papers, since none of the books covers the subject in depth.
+
 ### Math for machine learning track
 
 - **45 NumPy exercises across 15 concepts** in five levels: linear algebra (projections, Gram–Schmidt, rank and solvability, least squares, ridge regression, power iteration, PCA, low-rank approximation), matrix calculus (finite-difference gradients, quadratic forms, Jacobians, the gradients of a linear layer, logistic regression, backpropagation through a two-layer network), probability (Bayes with base rates, joint and conditional tables, a grid posterior for MacKay’s bent coin, moments, covariance, Gaussian log-densities with Cholesky, conditioning), information theory (entropy, conditional entropy, mutual information, KL divergence, cross-entropy, KL between Gaussians, log-sum-exp, cross-entropy loss from logits) and optimization (gradient descent, stable learning rates from eigenvalues, momentum, minibatches, SGD, global-norm clipping, Adam and AdamW).
@@ -47,7 +54,7 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
 - A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
 - A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
-- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all three tracks, which share the daily goal, streak, history and backup file.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all four tracks, which share the daily goal, streak, history and backup file.
 - Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
 
 ### Database track
@@ -74,6 +81,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A PWA manifest, home screen icons, and service worker caching. Previously loaded assets and SQL tools can work offline after an online visit.
 
 ## Scope of this version
+
+The deep learning track has no coding exercises by design; it teaches concepts and how to explain them. Interview answers are not graded, because the app has no free-text assessment: the model points and follow-ups are for comparison, and the self-ratings are your own record. _Understanding Deep Learning_ is free under CC BY-NC-ND, but its PDF downloads rather than opening in the browser, so units link to the book's site and name the printed page, which matches the PDF's page labels. Bishop and Bishop is a paid Springer book; its chapters are mapped by title and page range from Springer's DOI metadata, without section-level claims. Goodfellow's book is free online and labelled reference only because it predates transformers and scaling laws.
 
 The math track is a study guide with practice, like the other theory tracks: lessons and questions are original, and the books are linked, not reproduced. _Mathematics for Machine Learning_ is free to view and download for personal use only, and MacKay's book is free to view on screen; neither permits redistribution, so the app only links to them. MML does not cover Adam, so the optimizer lessons use the original papers. Exercises use the NumPy release packaged with Pyodide. One difference from a desktop install: in the browser build, `np.linalg.cholesky` returns NaN for a matrix that is not positive definite instead of raising `LinAlgError`, because WebAssembly has no floating-point error flags; the lesson tips say so and no exercise depends on the error.
 
@@ -103,6 +112,7 @@ src/
     math-*.ts       Math concepts, NumPy exercises, mini lessons, finite-difference helpers
     math-theory*.ts Math theory lessons, books, papers and guides, page-level coverage map
     code-tracks.ts  The Python and math practice tracks: topics, exercises, lessons and wording
+    dl-theory*.ts   Deep learning lessons with interview questions, books, papers and coverage map
     build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
@@ -151,9 +161,18 @@ Python exercises live in `src/data/python-basics.ts`, `python-apis.ts` and `pyth
 
 Math exercises live in `src/data/math-linear.ts`, `math-probability.ts` and `math-optimization.ts` and use the same exercise format as Python; every math exercise loads NumPy through `MATH_PACKAGES`, and hidden tests can import `numerical_gradient` and `numerical_jacobian` from the read-only `numeric.py` in `math-support.ts`. `npm test` grades every math solution and starter in Pyodide with NumPy, and also checks a list of realistic wrong answers. Math theory lessons use `lessonFactory('mt', true)` and cite units from `src/data/math-theory-sources.ts`; PDF page numbers there were read from each PDF's outline or table of contents, and tests check that every unit is used and pages increase in reading order. Keep `math-` and `mt-` ids stable. If Pyodide moves to a new NumPy release, update `NUMPY_VERSION`; a test compares it with `pyodide-lock.json`.
 
+Deep learning lessons live in `src/data/dl-theory-foundations.ts`, `dl-theory-regularization.ts` and `dl-theory-generalization.ts` and use `lessonFactory('dl', true)`, whose optional last argument adds interview questions as `[question, points, follow-up, follow-up answer]`. Interview ids (`dl-<lesson>-iq1`) are stored in backups, so keep them stable. Any theory track gains interview prep by adding interview questions to its lessons and passing `onInterview` to `TheoryTrack`.
+
 Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+Deep learning track:
+
+- [Understanding Deep Learning](https://udlbook.github.io/udlbook/) — Simon J. D. Prince, MIT Press, 2023. [Free PDF](https://github.com/udlbook/udlbook/releases/download/v5.0.3/UnderstandingDeepLearning_02_09_26_C.pdf) under CC BY-NC-ND.
+- [Deep Learning: Foundations and Concepts](https://www.bishopbook.com/) — Christopher M. Bishop and Hugh Bishop, Springer, 2024. Paid; [Springer edition](https://doi.org/10.1007/978-3-031-45468-4).
+- [Deep Learning](https://www.deeplearningbook.org/) — Ian Goodfellow, Yoshua Bengio and Aaron Courville, MIT Press, 2016. Free online; reference only.
+- Papers on initialization, residual networks, gradients and autodiff ([Glorot and Bengio](https://proceedings.mlr.press/v9/glorot10a.html), [He et al.](https://arxiv.org/abs/1502.01852), [ResNet](https://arxiv.org/abs/1512.03385), [Pascanu et al.](https://arxiv.org/abs/1211.5063), [Chen et al.](https://arxiv.org/abs/1604.06174), [Baydin et al.](https://arxiv.org/abs/1502.05767)); normalization ([batch norm](https://arxiv.org/abs/1502.03167), [layer norm](https://arxiv.org/abs/1607.06450), [Santurkar et al.](https://arxiv.org/abs/1805.11604), [Xiong et al.](https://arxiv.org/abs/2002.04745), [RMSNorm](https://arxiv.org/abs/1910.07467)); regularization and generalization ([dropout](https://jmlr.org/papers/v15/srivastava14a.html), [AdamW](https://arxiv.org/abs/1711.05101), [Zhang et al.](https://arxiv.org/abs/1611.03530), [Belkin et al.](https://arxiv.org/abs/1812.11118), [Nakkiran et al.](https://arxiv.org/abs/1912.02292), [Keskar et al.](https://arxiv.org/abs/1609.04836), [lottery tickets](https://arxiv.org/abs/1803.03635), [grokking](https://arxiv.org/abs/2201.02177)); and scaling laws ([Hestness et al.](https://arxiv.org/abs/1712.00409), [Kaplan et al.](https://arxiv.org/abs/2001.08361), [Chinchilla](https://arxiv.org/abs/2203.15556), [Muennighoff et al.](https://arxiv.org/abs/2305.16264), [Sardana et al.](https://arxiv.org/abs/2401.00448), [Wei et al.](https://arxiv.org/abs/2206.07682), [Schaeffer et al.](https://arxiv.org/abs/2304.15004)).
 
 Math for machine learning track:
 

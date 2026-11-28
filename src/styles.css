@@ -140,6 +140,8 @@ pre {
   flex-direction: column;
   padding: 34px 20px 20px;
   z-index: 40;
+  /* Four tracks and the goal card can be taller than a short window. */
+  overflow-y: auto;
 }
 .sidebar-brand {
   padding: 0 13px 32px;
@@ -4579,6 +4581,116 @@ tr:last-child td {
 .math-badge {
   background: #fbf0e5;
   color: #a87a4f;
+}
+.dl-badge,
+.dl-icon {
+  background: #e7eef3;
+  color: #557489;
+}
+
+/* Interview questions: answered aloud, then compared with model points */
+.interview-section {
+  margin-top: 24px;
+}
+.interview-section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+}
+.interview-section > p {
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.interview-card {
+  border: 1px solid #dbe3ea;
+  background: #f5f8fa;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.interview-card h3 {
+  margin: 8px 0 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.interview-session .interview-card h3 {
+  font-size: 22px;
+}
+.interview-hint {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.interview-answer {
+  border-top: 1px solid #dbe3ea;
+  padding-top: 14px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.interview-points {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.interview-points li + li {
+  margin-top: 6px;
+}
+.interview-followup {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid #e3e9ee;
+}
+.interview-followup p {
+  margin-top: 4px;
+}
+.interview-followup-answer {
+  color: #41596b;
+}
+.interview-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.interview-toolbar {
+  align-items: center;
+  gap: 16px;
+}
+.interview-toolbar .metric-note {
+  margin: 0;
+}
+.interview-list {
+  margin-top: 20px;
+  padding: 20px 24px;
+}
+.interview-list summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.interview-list ol {
+  margin: 14px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+}
+.interview-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.interview-list li .text-button {
+  text-align: left;
+  line-height: 1.5;
+}
+.interview-list .status {
+  flex-shrink: 0;
+  font-size: 10px;
 }
 
 /* Python engine status */

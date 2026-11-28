@@ -1,7 +1,12 @@
 import { buildChecklistIds } from '../data/build-project';
 import { questionById, questions, topics } from '../data/curriculum';
 import { codeQuestionById, codeQuestions, codeTopics } from '../data/code-tracks';
-import { allTheoryLessons, allTheoryQuestionById, allTheoryQuestions } from '../data/theory-tracks';
+import {
+  allTheoryLessons,
+  allTheoryQuestionById,
+  allTheoryQuestions,
+  interviewIds,
+} from '../data/theory-tracks';
 import type { Attempt, Progress, Question, TopicProgress } from './types';
 const DAY = 86400000;
 export const STORAGE_KEY = 'upskilling.progress.v1';
@@ -61,6 +66,13 @@ export function parseProgress(text: string): Progress {
       new Set(data.checklist).size !== data.checklist.length)
   )
     throw new Error('The progress file contains an invalid project checklist.');
+  if (
+    data.interview !== undefined &&
+    (!Array.isArray(data.interview) ||
+      !data.interview.every((id) => interviewIds.includes(id)) ||
+      new Set(data.interview).size !== data.interview.length)
+  )
+    throw new Error('The progress file contains invalid interview ratings.');
   return data;
 }
 export function loadProgress(): Progress {
@@ -166,6 +178,14 @@ export function dueTopics(p: Progress): string[] {
       return s.needsReview || (s.dueAt > 0 && s.dueAt <= Date.now());
     })
     .map((t) => t.id);
+}
+
+// Interview ratings are the learner's own judgement, kept in curriculum order.
+export function setInterviewReady(p: Progress, id: string, ready: boolean): Progress {
+  const marked = new Set(p.interview ?? []);
+  if (ready) marked.add(id);
+  else marked.delete(id);
+  return { ...p, interview: interviewIds.filter((item) => marked.has(item)) };
 }
 
 export function toggleChecklist(p: Progress, id: string): Progress {

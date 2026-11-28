@@ -1,4 +1,13 @@
-import { BarChart3, CheckCircle2, Clock3, Code2, Flame, Sigma, Sparkles } from 'lucide-react';
+import {
+  BarChart3,
+  BrainCircuit,
+  CheckCircle2,
+  Clock3,
+  Code2,
+  Flame,
+  Sigma,
+  Sparkles,
+} from 'lucide-react';
 import { topics, topicById, questionById } from '../data/curriculum';
 import { dueTopics, localDay, mastery, streak, topicProgress } from '../lib/progress';
 import type { Progress as ProgressData } from '../lib/types';
@@ -8,6 +17,7 @@ import {
   allTheoryLessonById,
   allTheoryQuestionById,
   backendTrack,
+  dlTrack,
   mathTrack,
 } from '../data/theory-tracks';
 import { codeQuestionById, codeTopicById, mathCodeTrack } from '../data/code-tracks';
@@ -34,6 +44,8 @@ export default function Progress({
   const mathTheoryMastered = mathTrack.lessons.filter(
     (l) => theoryMastery(progress, l.id) === 100,
   ).length;
+  const dlInterview = dlTrack.lessons.flatMap((l) => l.interview ?? []);
+  const dlReady = dlInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
   const pyMastered = pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
   const independent = progress.attempts.filter((a) => a.correct && !a.assisted).length;
   const accuracy = progress.attempts.length
@@ -140,6 +152,23 @@ export default function Progress({
         </div>
         <button className="button secondary" onClick={() => navigate('math')}>
           Open the math path
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon dl-icon">
+          <BrainCircuit size={22} />
+        </span>
+        <div>
+          <h2>Deep learning progress</h2>
+          <p>
+            {dlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
+            {dlTrack.lessons.length} lessons mastered ·{' '}
+            {theoryDue(progress, Date.now(), dlTrack.lessons).length} to revisit · {dlReady} of{' '}
+            {dlInterview.length} interview questions you rated ready.
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('dl-interview')}>
+          Open interview prep
         </button>
       </section>
       <div className="progress-layout">
@@ -286,8 +315,8 @@ export default function Progress({
       )}
       <p className="metric-note">
         Mastery means solving all three questions in a concept without help. Build project checks
-        are your own record and do not count as mastery. This is a practice signal, not a guarantee
-        of interview readiness.
+        and interview ratings are your own record and do not count as mastery. This is a practice
+        signal, not a guarantee of interview readiness.
       </p>
     </div>
   );
