@@ -13,6 +13,7 @@ import {
   MonitorSmartphone,
   Settings2,
   ShieldCheck,
+  Sigma,
   Sparkles,
   Upload,
   X,
@@ -24,8 +25,10 @@ import ProgressView from './components/Progress';
 import TheoryTrack from './components/TheoryTrack';
 import PythonPath from './components/PythonPath';
 import PythonStudy from './components/PythonStudy';
+import MathPath from './components/MathPath';
 import { Brand, Modal, ProgressBar } from './components/ui';
-import { backendTrack, databaseTrack } from './data/theory-tracks';
+import { mathCodeTrack } from './data/code-tracks';
+import { backendTrack, databaseTrack, mathTrack } from './data/theory-tracks';
 import {
   emptyProgress,
   loadProgress,
@@ -37,7 +40,8 @@ import {
 import type { Attempt } from './lib/types';
 import { recordAttempt } from './lib/progress';
 
-type Track = 'sql' | 'python';
+type Track = 'sql' | 'python' | 'math';
+const tracks: Track[] = ['sql', 'python', 'math'];
 const TRACK_KEY = 'upskilling.track';
 // Overview and progress are shared; the middle items follow the chosen track.
 const trackNav = {
@@ -51,6 +55,11 @@ const trackNav = {
     { id: 'backend', label: 'Backend theory', mobile: 'Theory', icon: GraduationCap },
     { id: 'python-study', label: 'Practice', mobile: 'Practice', icon: Code2 },
   ],
+  math: [
+    { id: 'math', label: 'Math path', mobile: 'Learn math', icon: BookOpen },
+    { id: 'math-theory', label: 'Math theory', mobile: 'Theory', icon: GraduationCap },
+    { id: 'math-study', label: 'Practice', mobile: 'Practice', icon: Code2 },
+  ],
 };
 const pageTrack: Record<string, Track> = {
   path: 'sql',
@@ -60,7 +69,11 @@ const pageTrack: Record<string, Track> = {
   build: 'python',
   backend: 'python',
   'python-study': 'python',
+  math: 'math',
+  'math-theory': 'math',
+  'math-study': 'math',
 };
+const trackHome: Record<Track, string> = { sql: 'path', python: 'python', math: 'math' };
 const pages = ['overview', 'progress', ...Object.keys(pageTrack)];
 const navFor = (track: Track) => [
   { id: 'overview', label: 'Overview', mobile: 'Overview', icon: LayoutDashboard },
@@ -69,7 +82,8 @@ const navFor = (track: Track) => [
 ];
 function savedTrack(): Track {
   try {
-    return localStorage.getItem(TRACK_KEY) === 'python' ? 'python' : 'sql';
+    const saved = localStorage.getItem(TRACK_KEY) as Track;
+    return tracks.includes(saved) ? saved : 'sql';
   } catch {
     return 'sql';
   }
@@ -85,6 +99,9 @@ export default function App() {
   const [pyFocus, setPyFocus] = useState<string>();
   const [pySessionKey, setPySessionKey] = useState(0);
   const [backendLesson, setBackendLesson] = useState<{ id?: string; key: number }>({ key: 0 });
+  const [mathFocus, setMathFocus] = useState<string>();
+  const [mathSessionKey, setMathSessionKey] = useState(0);
+  const [mathTheoryKey, setMathTheoryKey] = useState(0);
   const [settings, setSettings] = useState(false),
     [mobileMenu, setMobileMenu] = useState(false);
   const [message, setMessage] = useState(''),
@@ -148,9 +165,18 @@ export default function App() {
     setBackendLesson((b) => ({ id, key: b.key + 1 }));
     navigate('backend');
   };
+  const startMath = (id?: string) => {
+    setMathFocus(id);
+    setMathSessionKey((k) => k + 1);
+    navigate('math-study');
+  };
+  const openMathTheory = () => {
+    setMathTheoryKey((k) => k + 1);
+    navigate('math-theory');
+  };
   const switchTrack = (t: Track) => {
     setTrack(t);
-    navigate(t === 'sql' ? 'path' : 'python');
+    navigate(trackHome[t]);
   };
   const nav = navFor(track);
   const activeNav = page === 'build' ? 'python' : page;
@@ -161,7 +187,11 @@ export default function App() {
         ? startPy()
         : id === 'backend'
           ? openBackend()
-          : navigate(id);
+          : id === 'math-study'
+            ? startMath()
+            : id === 'math-theory'
+              ? openMathTheory()
+              : navigate(id);
   const record = (a: Attempt) => setProgress((p) => recordAttempt(p, a));
   const today = new Set(todayAttempts(progress).map((a) => a.questionId)).size;
   const exportData = () => {
@@ -213,6 +243,19 @@ export default function App() {
             <span>
               <strong>Python & backend</strong>
               <small>APIs, tests, Git & Docker</small>
+            </span>
+          </button>
+          <button
+            className={`track-switch ${track === 'math' ? 'active' : ''}`}
+            aria-pressed={track === 'math'}
+            onClick={() => switchTrack('math')}
+          >
+            <span className="sql-badge math-badge">
+              <Sigma size={18} />
+            </span>
+            <span>
+              <strong>Math for ML</strong>
+              <small>Linear algebra to Adam</small>
             </span>
           </button>
         </div>
@@ -346,6 +389,26 @@ export default function App() {
               onExit={() => navigate('python')}
               onRestart={() => startPy(pyFocus)}
             />
+          ) : page === 'math' ? (
+            <MathPath progress={progress} start={startMath} onTheory={openMathTheory} />
+          ) : page === 'math-theory' ? (
+            <TheoryTrack
+              key={mathTheoryKey}
+              track={mathTrack}
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('math')}
+            />
+          ) : page === 'math-study' ? (
+            <PythonStudy
+              key={mathSessionKey}
+              track={mathCodeTrack}
+              progress={progress}
+              focus={mathFocus}
+              onRecord={record}
+              onExit={() => navigate('math')}
+              onRestart={() => startMath(mathFocus)}
+            />
           ) : page === 'study' ? (
             <Study
               key={sessionKey}
@@ -360,6 +423,7 @@ export default function App() {
               progress={progress}
               start={start}
               startPython={startPy}
+              startMath={startMath}
               navigate={navigate}
             />
           )}
@@ -458,8 +522,9 @@ export default function App() {
             </span>
             <p>
               Open this app in your phone browser and choose “Add to Home Screen” from the browser
-              menu. After the first visit, cached lessons and previously loaded SQL and Python tools
-              can work offline. Python downloads once, the first time you practise it.
+              menu. After the first visit, cached lessons and previously loaded SQL, Python and
+              NumPy tools can work offline. Python downloads once, the first time you practise it,
+              and NumPy the first time you practise math.
             </p>
           </div>
           <div className="settings-section about-settings">
@@ -470,10 +535,10 @@ export default function App() {
             <p>
               Missed or guided answers prioritize a related question. Three independently solved
               questions build concept mastery; reviews return over time. The theory tracks add
-              simpler explanations, worked examples, and step-by-step breakdowns. Python exercises
-              are graded by running real tests in your browser. Every track counts toward your daily
-              goal and shares this backup. This version uses curated lessons and rule-based
-              adaptation, rather than a live AI chat tutor.
+              simpler explanations, worked examples, and step-by-step breakdowns. Python and math
+              exercises are graded by running real tests in your browser. Every track counts toward
+              your daily goal and shares this backup. This version uses curated lessons and
+              rule-based adaptation, rather than a live AI chat tutor.
             </p>
             <a href="https://www.sqlite.org/lang.html" target="_blank" rel="noreferrer">
               SQLite language reference

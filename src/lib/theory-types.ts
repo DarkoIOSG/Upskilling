@@ -40,12 +40,14 @@ export interface TheoryBook {
   // Short name used in "Read the source" links, and the main link text.
   short: string;
   linkLabel: string;
-  kind: 'book' | 'guide';
+  // Books carry the concepts; guides are official docs; references are papers
+  // and notes that fill a gap.
+  kind: 'book' | 'guide' | 'reference';
 }
 
 // Everything a theory screen needs: lessons, sources and the track's wording.
 export interface TheoryTrackConfig {
-  id: 'database' | 'backend';
+  id: 'database' | 'backend' | 'math';
   lessons: TheoryLesson[];
   modules: readonly string[];
   books: readonly TheoryBook[];
@@ -56,6 +58,7 @@ export interface TheoryTrackConfig {
   libraryText: string;
   references?: { title: string; text: string; links: { label: string; url: string }[] };
   further?: {
+    eyebrow?: string;
     title: string;
     text: string;
     items: { title: string; authors: string; url: string; why: string }[];

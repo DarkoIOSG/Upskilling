@@ -18,11 +18,10 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import { pyQuestions, pyTopicById } from '../data/python-curriculum';
-import { pyLessons } from '../data/python-lessons';
+import { pythonCodeTrack } from '../data/code-tracks';
 import { nextPyQuestion } from '../lib/python-progress';
 import { runPython, startPython, subscribeEngine, type EngineStatus } from '../lib/python-runner';
-import type { PyEvaluation, PyQuestion, PyTestResult } from '../lib/python-types';
+import type { CodeTrack, PyEvaluation, PyQuestion, PyTestResult } from '../lib/python-types';
 import type { Attempt, Progress } from '../lib/types';
 import { ProgressBar } from './ui';
 import Lesson from './Lesson';
@@ -33,14 +32,22 @@ export function useEngineStatus(): EngineStatus {
   return status;
 }
 
-export function EngineNote({ status, onRetry }: { status: EngineStatus; onRetry?: () => void }) {
+export function EngineNote({
+  status,
+  onRetry,
+  copy = pythonCodeTrack.copy,
+}: {
+  status: EngineStatus;
+  onRetry?: () => void;
+  copy?: Pick<CodeTrack['copy'], 'loading' | 'ready'>;
+}) {
   return (
     <p className={`engine-note engine-${status}`} role="status">
       <span className="engine-dot" />
       {status === 'ready'
-        ? 'Python 3.14 is ready in your browser.'
+        ? copy.ready
         : status === 'loading'
-          ? 'Starting Python… The first start downloads the runtime once (about 11 MB).'
+          ? copy.loading
           : status === 'failed'
             ? 'Python could not start. Check your connection.'
             : 'Python starts when you open practice.'}
@@ -237,14 +244,26 @@ function feedbackMessage(q: PyQuestion, e: PyEvaluation): string {
 
 interface Props {
   progress: Progress;
+  // The code track to practise; Python unless the math track is chosen.
+  track?: CodeTrack;
   focus?: string;
   onRecord: (a: Attempt) => void;
   onExit: () => void;
   onRestart: () => void;
 }
 
-export default function PythonStudy({ progress, focus, onRecord, onExit, onRestart }: Props) {
-  const [question, setQuestion] = useState(() => nextPyQuestion(progress, [], focus));
+export default function PythonStudy({
+  progress,
+  track = pythonCodeTrack,
+  focus,
+  onRecord,
+  onExit,
+  onRestart,
+}: Props) {
+  const packages = track.questions[0]?.packages ?? [];
+  const [question, setQuestion] = useState(() =>
+    nextPyQuestion(progress, [], focus, Date.now(), track),
+  );
   const [code, setCode] = useState(question.starter);
   const [hint, setHint] = useState(false),
     [notes, setNotes] = useState(false),
@@ -258,10 +277,11 @@ export default function PythonStudy({ progress, focus, onRecord, onExit, onResta
   const [finished, setFinished] = useState(false);
   const engine = useEngineStatus();
   const busyRef = useRef(false);
-  const goal = focus ? pyQuestions.filter((q) => q.topic === focus).length : 5;
-  const topic = pyTopicById[question.topic];
+  const goal = focus ? track.questions.filter((q) => q.topic === focus).length : 5;
+  const topic = track.topics.find((t) => t.id === question.topic)!;
   useEffect(() => {
-    void startPython().catch(() => {});
+    // A session keeps one track, so its packages never change while mounted.
+    void startPython(packages).catch(() => {});
   }, []);
   const solved = !!evaluation?.correct;
   const submit = async (mode: 'run' | 'check') => {
@@ -298,6 +318,8 @@ export default function PythonStudy({ progress, focus, onRecord, onExit, onResta
       progress,
       done.map((x) => x.id),
       focus,
+      Date.now(),
+      track,
     );
     setQuestion(q);
     setCode(q.starter);
@@ -350,7 +372,7 @@ export default function PythonStudy({ progress, focus, onRecord, onExit, onResta
           <ArrowRight size={17} />
         </button>
         <button className="text-button" onClick={onExit}>
-          Back to the Python path
+          {track.copy.back}
         </button>
       </div>
     );
@@ -439,7 +461,7 @@ export default function PythonStudy({ progress, focus, onRecord, onExit, onResta
               </button>
             </div>
           </div>
-          {busy && engine === 'loading' && <EngineNote status={engine} />}
+          {busy && engine === 'loading' && <EngineNote status={engine} copy={track.copy} />}
           {hint && (
             <div className="hint-panel">
               <Lightbulb size={18} />
@@ -490,7 +512,7 @@ export default function PythonStudy({ progress, focus, onRecord, onExit, onResta
             </button>
             {notes && (
               <div className="inline-lesson">
-                <Lesson topic={topic} content={pyLessons[topic.id]} />
+                <Lesson topic={topic} content={track.lessons[topic.id]} />
                 {evaluation && !evaluation.correct && (
                   <>
                     <button
@@ -567,13 +589,17 @@ export default function PythonStudy({ progress, focus, onRecord, onExit, onResta
               <code>{sideCode}</code>
             </pre>
           </section>
-          <EngineNote status={engine} onRetry={() => void startPython().catch(() => {})} />
+          <EngineNote
+            status={engine}
+            copy={track.copy}
+            onRetry={() => void startPython(packages).catch(() => {})}
+          />
           <div className="practice-note">
             <Sparkles size={18} />
             <p>
-              Real Python, real pytest.
+              {track.copy.sideNote[0]}
               <br />
-              Ask for a hint anytime.
+              {track.copy.sideNote[1]}
             </p>
           </div>
         </aside>

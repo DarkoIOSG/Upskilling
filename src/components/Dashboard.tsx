@@ -9,6 +9,7 @@ import {
   Flame,
   Layers3,
   Play,
+  Sigma,
   Sparkles,
   Target,
   TrendingUp,
@@ -22,6 +23,8 @@ import { theoryDue, theoryMastery } from '../lib/theory-progress';
 import { pyQuestions, pyTopics } from '../data/python-curriculum';
 import { backendLessons } from '../data/backend-theory';
 import { pyDue, pyMastery } from '../lib/python-progress';
+import { mathCodeTrack } from '../data/code-tracks';
+import { mathTrack } from '../data/theory-tracks';
 export default function Dashboard({
   progress,
   start,
@@ -59,7 +62,7 @@ export default function Dashboard({
           <h1>
             A little better, <span>every day.</span>
           </h1>
-          <p>Big goals. Small steps. Build your SQL, Python and backend skills.</p>
+          <p>Big goals. Small steps. Build your SQL, Python, backend and math skills.</p>
         </div>
         <span className="date-chip">
           {new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
@@ -102,6 +105,30 @@ export default function Dashboard({
         </div>
         <button className="button secondary" onClick={() => navigate('python')}>
           Explore Python and backend
+          <ArrowRight size={16} />
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon peach">
+          <Sigma size={23} />
+        </span>
+        <div>
+          <span className="eyebrow">NEW LEARNING TRACK</span>
+          <h2>Math for machine learning.</h2>
+          <p>
+            {mathCodeTrack.questions.length} NumPy exercises graded in your browser, from
+            projections to Adam · {mathTrack.lessons.length} theory lessons mapped to Mathematics
+            for Machine Learning and MacKay ·{' '}
+            {mathCodeTrack.topics.filter((t) => pyMastery(progress, t.id) === 100).length} of{' '}
+            {mathCodeTrack.topics.length} concepts mastered
+            {pyDue(progress, Date.now(), mathCodeTrack.topics).length
+              ? ` · ${pyDue(progress, Date.now(), mathCodeTrack.topics).length} to revisit`
+              : ''}
+            .
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('math')}>
+          Explore math for ML
           <ArrowRight size={16} />
         </button>
       </section>

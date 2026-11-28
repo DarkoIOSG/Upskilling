@@ -1,5 +1,5 @@
 import type { PyQuestion } from '../lib/python-types';
-import { apiConftest, dockerConftest, py } from './python-support';
+import { apiConftest, dockerConftest, mutate, py } from './python-support';
 
 const usernames = py`
   def is_valid_username(name: str) -> bool:
@@ -167,13 +167,6 @@ const greetingApi = py`
           text = "Good evening"
       return {"greeting": text}
 `;
-
-// Planted bugs are small text substitutions of the real implementation, so
-// each one stays a believable mistake. The tests check every replacement applies.
-export function mutate(source: string, from: string, to: string): string {
-  if (!source.includes(from)) throw new Error(`Mutation target not found: ${from}`);
-  return source.replace(from, to);
-}
 
 const dockerSupport = { 'conftest.py': dockerConftest };
 

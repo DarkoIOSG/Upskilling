@@ -1,11 +1,17 @@
-import { BarChart3, CheckCircle2, Clock3, Code2, Flame, Sparkles } from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock3, Code2, Flame, Sigma, Sparkles } from 'lucide-react';
 import { topics, topicById, questionById } from '../data/curriculum';
 import { dueTopics, localDay, mastery, streak, topicProgress } from '../lib/progress';
 import type { Progress as ProgressData } from '../lib/types';
 import { ProgressBar, SectionTitle, Status } from './ui';
 import { theoryLessons } from '../data/theory';
-import { allTheoryLessonById, allTheoryQuestionById, backendTrack } from '../data/theory-tracks';
-import { pyQuestionById, pyTopicById, pyTopics } from '../data/python-curriculum';
+import {
+  allTheoryLessonById,
+  allTheoryQuestionById,
+  backendTrack,
+  mathTrack,
+} from '../data/theory-tracks';
+import { codeQuestionById, codeTopicById, mathCodeTrack } from '../data/code-tracks';
+import { pyTopics } from '../data/python-curriculum';
 import { buildChecklistIds } from '../data/build-project';
 import { theoryDue, theoryMastery } from '../lib/theory-progress';
 import { pyDue, pyMastery } from '../lib/python-progress';
@@ -13,14 +19,21 @@ export default function Progress({
   progress,
   start,
   startPython,
+  startMath,
   navigate,
 }: {
   progress: ProgressData;
   start: (focus?: string) => void;
   startPython: (focus?: string) => void;
+  startMath: (focus?: string) => void;
   navigate: (page: string) => void;
 }) {
   const backendLessons = backendTrack.lessons;
+  const mathTopics = mathCodeTrack.topics;
+  const mathMastered = mathTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
+  const mathTheoryMastered = mathTrack.lessons.filter(
+    (l) => theoryMastery(progress, l.id) === 100,
+  ).length;
   const pyMastered = pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
   const independent = progress.attempts.filter((a) => a.correct && !a.assisted).length;
   const accuracy = progress.attempts.length
@@ -112,6 +125,23 @@ export default function Progress({
           Open the Python path
         </button>
       </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon peach">
+          <Sigma size={22} />
+        </span>
+        <div>
+          <h2>Math for ML progress</h2>
+          <p>
+            {mathMastered} of {mathTopics.length} math concepts mastered ·{' '}
+            {pyDue(progress, Date.now(), mathTopics).length} to revisit · {mathTheoryMastered} of{' '}
+            {mathTrack.lessons.length} math theory lessons mastered ·{' '}
+            {theoryDue(progress, Date.now(), mathTrack.lessons).length} theory lessons to revisit.
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('math')}>
+          Open the math path
+        </button>
+      </section>
       <div className="progress-layout">
         <section className="white-card activity-card">
           <SectionTitle title="Showing up matters" />
@@ -193,6 +223,25 @@ export default function Progress({
           );
         })}
       </div>
+      <SectionTitle eyebrow="MATH FOR MACHINE LEARNING" title="Your math concept map" />
+      <div className="concept-map">
+        {mathTopics.map((t) => {
+          const p = topicProgress(progress, t.id);
+          return (
+            <button className="concept-map-row" key={t.id} onClick={() => startMath(t.id)}>
+              <div>
+                <strong>{t.title}</strong>
+                <span>
+                  {t.level}
+                  {p.needsReview ? ' · Review recommended' : ''}
+                </span>
+              </div>
+              <ProgressBar value={pyMastery(progress, t.id)} />
+              <Status value={pyMastery(progress, t.id)} />
+            </button>
+          );
+        })}
+      </div>
       <SectionTitle title="Recent practice" />
       {progress.attempts.length ? (
         <div className="history-list">
@@ -207,12 +256,12 @@ export default function Progress({
                 <div>
                   <strong>
                     {questionById[a.questionId]?.title ??
-                      pyQuestionById[a.questionId]?.title ??
+                      codeQuestionById[a.questionId]?.title ??
                       allTheoryQuestionById[a.questionId]?.prompt}
                   </strong>
                   <span>
                     {topicById[a.topicId]?.title ??
-                      pyTopicById[a.topicId]?.title ??
+                      codeTopicById[a.topicId]?.title ??
                       allTheoryLessonById[a.topicId]?.title}{' '}
                     ·{' '}
                     {a.correct

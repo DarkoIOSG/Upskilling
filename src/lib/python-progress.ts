@@ -1,16 +1,18 @@
-import { pyQuestionById, pyQuestions, pyTopics } from '../data/python-curriculum';
+import { codeQuestions, pythonCodeTrack } from '../data/code-tracks';
 import { topicProgress } from './progress';
-import type { PyQuestion } from './python-types';
+import type { CodeTrack, PyQuestion, PyTopic } from './python-types';
 import type { Progress } from './types';
 
+// Concept ids are unique across the Python and math tracks, so mastery can be
+// computed for a concept from either track.
 export function pyMastery(p: Progress, id: string): number {
-  const total = pyQuestions.filter((q) => q.topic === id).length;
+  const total = codeQuestions.filter((q) => q.topic === id).length;
   const solved = new Set(topicProgress(p, id).masteredQuestions).size;
   return total ? Math.round((solved / total) * 100) : 0;
 }
 
-export function pyDue(p: Progress, now = Date.now()): string[] {
-  return pyTopics
+export function pyDue(p: Progress, now = Date.now(), topics: PyTopic[] = pythonCodeTrack.topics) {
+  return topics
     .filter((t) => {
       const s = topicProgress(p, t.id);
       return s.needsReview || (s.dueAt > 0 && s.dueAt <= now);
@@ -20,20 +22,24 @@ export function pyDue(p: Progress, now = Date.now()): string[] {
 
 // Same priorities as SQL practice: gaps first, then due reviews, then
 // unfinished exercises in curriculum order, avoiding an immediate repeat.
+// Each track schedules only its own exercises.
 export function nextPyQuestion(
   p: Progress,
   excluded: string[] = [],
   focus?: string,
   now = Date.now(),
+  track: Pick<CodeTrack, 'topics' | 'questions'> = pythonCodeTrack,
 ): PyQuestion {
-  const pool = focus ? pyQuestions.filter((q) => q.topic === focus) : pyQuestions;
+  const { topics, questions } = track;
+  const pool = focus ? questions.filter((q) => q.topic === focus) : questions;
   const available = pool.filter((q) => !excluded.includes(q.id));
   const candidates = available.length ? available : pool;
-  const last = p.attempts.filter((a) => pyQuestionById[a.questionId]).at(-1);
+  const ids = new Set(questions.map((q) => q.id));
+  const last = p.attempts.filter((a) => ids.has(a.questionId)).at(-1);
   const score = (q: PyQuestion) => {
     const t = topicProgress(p, q.topic);
     const attempted = p.attempts.some((a) => a.questionId === q.id);
-    let value = -pyTopics.findIndex((topic) => topic.id === q.topic) * 20;
+    let value = -topics.findIndex((topic) => topic.id === q.topic) * 20;
     if (t.needsReview) value += 2000;
     else if (t.dueAt > 0 && t.dueAt <= now) value += 1400;
     else if (pyMastery(p, q.topic) === 100) value -= 3000;

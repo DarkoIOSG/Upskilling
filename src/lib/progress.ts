@@ -1,6 +1,6 @@
 import { buildChecklistIds } from '../data/build-project';
 import { questionById, questions, topics } from '../data/curriculum';
-import { pyQuestionById, pyQuestions, pyTopics } from '../data/python-curriculum';
+import { codeQuestionById, codeQuestions, codeTopics } from '../data/code-tracks';
 import { allTheoryLessons, allTheoryQuestionById, allTheoryQuestions } from '../data/theory-tracks';
 import type { Attempt, Progress, Question, TopicProgress } from './types';
 const DAY = 86400000;
@@ -25,9 +25,9 @@ export function parseProgress(text: string): Progress {
   const allQuestions = [
     ...questions,
     ...allTheoryQuestions.map((q) => ({ id: q.id, topic: q.lessonId })),
-    ...pyQuestions,
+    ...codeQuestions,
   ];
-  const allTopics = [...topics, ...allTheoryLessons, ...pyTopics];
+  const allTopics = [...topics, ...allTheoryLessons, ...codeTopics];
   const ids = new Set(allQuestions.map((q) => q.id));
   for (const a of data.attempts) {
     const q = allQuestions.find((q) => q.id === a.questionId);
@@ -88,12 +88,12 @@ export function recordAttempt(p: Progress, a: Attempt): Progress {
     masteredQuestions.push(a.questionId);
   if (!a.correct) masteredQuestions = masteredQuestions.filter((id) => id !== a.questionId);
   const interval = independent ? Math.min(30, Math.max(1, prev.interval * 2)) : 0;
-  // A correct answer to a different theory or Python question must not hide an
-  // unresolved misconception. Keep the topic due until each previously
+  // A correct answer to a different theory, Python or math question must not
+  // hide an unresolved misconception. Keep the topic due until each previously
   // missed/guided question has a later independent answer. SQL retains its
   // existing scheduling rules.
   const latestTheoryAnswers = new Map<string, Attempt>();
-  if (allTheoryQuestionById[a.questionId] || pyQuestionById[a.questionId]) {
+  if (allTheoryQuestionById[a.questionId] || codeQuestionById[a.questionId]) {
     for (const attempt of [...p.attempts, a]) {
       if (attempt.topicId === a.topicId) latestTheoryAnswers.set(attempt.questionId, attempt);
     }

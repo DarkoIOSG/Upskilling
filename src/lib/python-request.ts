@@ -6,6 +6,8 @@ export const PYODIDE_VERSION = '314.0.8';
 export const PYTHON_VERSION = '3.14';
 export const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 export const PYTHON_PACKAGES = ['pytest', 'pydantic', 'fastapi', 'httpx'];
+// The NumPy release bundled with this Pyodide version, used by the math track.
+export const NUMPY_VERSION = '2.4.6';
 
 export type RunMode = 'run' | 'check';
 

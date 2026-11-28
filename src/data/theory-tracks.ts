@@ -1,6 +1,8 @@
 import type { TheoryTrackConfig } from '../lib/theory-types';
 import { backendLessons, backendModules } from './backend-theory';
 import { backendBooks, backendFurtherReading, backendReadings } from './backend-theory-sources';
+import { mathModules, mathTheoryLessons } from './math-theory';
+import { mathBooks, mathFurtherReading, mathReadings } from './math-theory-sources';
 import { theoryLessons, theoryModules } from './theory';
 import { theoryBooks, theoryReadings } from './theory-sources';
 
@@ -63,7 +65,31 @@ export const backendTrack: TheoryTrackConfig = {
   },
 };
 
-export const allTheoryLessons = [...theoryLessons, ...backendLessons];
+export const mathTrack: TheoryTrackConfig = {
+  id: 'math',
+  lessons: mathTheoryLessons,
+  modules: mathModules,
+  books: mathBooks,
+  readings: mathReadings,
+  eyebrow: 'THE MATHEMATICS UNDER MACHINE LEARNING',
+  title: ['Math', 'theory.'],
+  searchPlaceholder: 'Find eigenvalues, KL divergence, Adam…',
+  libraryText:
+    'Two free books carry the concepts. Mathematics for Machine Learning covers linear algebra, matrix decompositions, vector calculus, probability and optimization; MacKay’s Information Theory, Inference, and Learning Algorithms builds the intuition for entropy, cross-entropy and KL divergence. Papers fill the one gap, adaptive optimizers such as Adam, and two matrix calculus guides and the NumPy docs support the practice. Each mapped unit opens its source, with PDF links going straight to the page. Lessons are original introductions and questions, not a substitute for reading.',
+  further: {
+    eyebrow: 'OPTIONAL · FREE',
+    title: 'Go further: free next books',
+    text: 'Not needed for this track. Each is free to read online and picks up where these two books stop.',
+    items: mathFurtherReading,
+  },
+  bridge: {
+    title: 'Compute it with real NumPy',
+    text: 'The theory track builds understanding. The math path turns each idea into NumPy code checked by real tests, from projections and gradients to KL divergence and Adam.',
+    action: 'Open the math path',
+  },
+};
+
+export const allTheoryLessons = [...theoryLessons, ...backendLessons, ...mathTheoryLessons];
 export const allTheoryLessonById = Object.fromEntries(allTheoryLessons.map((l) => [l.id, l]));
 export const allTheoryQuestions = allTheoryLessons.flatMap((l) => l.checks);
 export const allTheoryQuestionById = Object.fromEntries(allTheoryQuestions.map((q) => [q.id, q]));

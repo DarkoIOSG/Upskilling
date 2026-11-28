@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first learning app with two tracks: **databases** (SQL practice and database theory) and **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with three tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), and **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -14,18 +14,28 @@ npm run dev
 Open the local URL printed by Vite. To test on a phone on the same Wi-Fi network, use the printed Network URL. Installing the PWA and offline caching require HTTPS or localhost; an ordinary HTTP LAN URL is suitable for testing the responsive interface.
 
 ```sh
-npm test           # Curricula, real SQL and Python grading, adaptation, and backups
+npm test           # Curricula, real SQL, Python and NumPy grading, adaptation, and backups
 npm run build     # TypeScript checks and production build
 npm run preview   # Serve the production build
 npm run test:e2e  # Full browser flows at desktop and iPhone viewport sizes
-TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL and Python, execution timeout
+TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL, Python and NumPy, execution timeout
 ```
 
-`npm test` runs every Python exercise in the same Pyodide release the browser uses. The first run needs a network connection to download about 5 MB of Python packages from jsDelivr; they are then cached in `node_modules/.cache/pyodide`. The browser tests for Python also load the runtime from jsDelivr.
+`npm test` runs every Python and math exercise in the same Pyodide release the browser uses. The first run needs a network connection to download about 8 MB of Python packages, including NumPy, from jsDelivr; they are then cached in `node_modules/.cache/pyodide`. The browser tests for Python and math also load the runtime from jsDelivr.
 
 Browser tests use locally installed Google Chrome. To use Playwright's Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
 
 ## What works
+
+### Math for machine learning track
+
+- **45 NumPy exercises across 15 concepts** in five levels: linear algebra (projections, Gram–Schmidt, rank and solvability, least squares, ridge regression, power iteration, PCA, low-rank approximation), matrix calculus (finite-difference gradients, quadratic forms, Jacobians, the gradients of a linear layer, logistic regression, backpropagation through a two-layer network), probability (Bayes with base rates, joint and conditional tables, a grid posterior for MacKay’s bent coin, moments, covariance, Gaussian log-densities with Cholesky, conditioning), information theory (entropy, conditional entropy, mutual information, KL divergence, cross-entropy, KL between Gaussians, log-sum-exp, cross-entropy loss from logits) and optimization (gradient descent, stable learning rates from eigenvalues, momentum, minibatches, SGD, global-norm clipping, Adam and AdamW).
+- Answers run as **real NumPy 2.4.6 on Python 3.14 in the browser** and are graded by pytest, through the same runner as the Python track. Gradient exercises are checked against central finite differences, numerical ones against cases that break naive formulas: overflowing softmax, `log(0)` in a confident wrong prediction, underflowing determinants in 400 dimensions, `E[X²] − E[X]²` cancellation, and products of thousands of probabilities.
+- **Three test-writing exercises** — gradient-check a tanh layer, test a softmax, test an Adam implementation — must catch four planted bugs each, such as a shared batch maximum that only fails when rows differ, or a missing square root that hides behind gradients of exactly 1.
+- Every concept has a short lesson with a mental model, two tips, a common mistake, two understanding checks and a reference into the books, the papers or the NumPy docs. Scheduling, mastery, review and guided practice follow the Python track’s rules.
+- A **math theory track with 40 lessons and 120 questions** in eight modules: linear algebra, analytic geometry, matrix decompositions, vector calculus, probability, information theory, optimization, and models meeting data.
+- A source library mapping **73 units**: every section of Part I and every chapter of Part II of _Mathematics for Machine Learning_ (48 units), 17 chapters and sections of MacKay’s _Information Theory, Inference, and Learning Algorithms_ chosen for entropy, cross-entropy and KL intuition, the Adam, AdamW and Ruder optimizer papers, two matrix calculus guides and three NumPy reference pages. PDF links open at the exact page. Four free books are listed for going further.
+- NumPy (about 3 MB) downloads the first time math practice starts, so Python-only learners never fetch it; the service worker then keeps it with the Python runtime, so math practice also works offline.
 
 ### Python and backend track
 
@@ -37,7 +47,7 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
 - A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
 - A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
-- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover both tracks, and both share the daily goal, streak, history and backup file.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all three tracks, which share the daily goal, streak, history and backup file.
 - Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
 
 ### Database track
@@ -65,6 +75,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 
 ## Scope of this version
 
+The math track is a study guide with practice, like the other theory tracks: lessons and questions are original, and the books are linked, not reproduced. _Mathematics for Machine Learning_ is free to view and download for personal use only, and MacKay's book is free to view on screen; neither permits redistribution, so the app only links to them. MML does not cover Adam, so the optimizer lessons use the original papers. Exercises use the NumPy release packaged with Pyodide. One difference from a desktop install: in the browser build, `np.linalg.cholesky` returns NaN for a matrix that is not positive definite instead of raising `LinAlgError`, because WebAssembly has no floating-point error flags; the lesson tips say so and no exercise depends on the error.
+
 Python practice uses Pyodide's packaged versions (FastAPI 0.136, Starlette 1.0, Pydantic 2.12, pytest 9), which can trail the newest PyPI releases; the build project uses current releases on your machine. Browsers give Python no threads, so the runner replaces AnyIO's thread portal and thread pool with a small in-memory event loop. This lets FastAPI's `TestClient`, sync routes and exception handlers run unchanged for in-memory requests; everything else is the real library. The Python runtime is loaded from the pinned jsDelivr release, so the first start needs a connection. Git and Docker cannot run in a browser: they are taught through theory, rule-checked Docker exercises, and the build project.
 
 Adaptation is **rule-based**, with a curated question bank and explanations. There is no LLM integration, open-ended chat, or generated assessment of free-text answers. Self-explanation prompts are for reflection, not automatically graded responses. Explanations respond to a detected gap at the concept level; the app does not claim to diagnose the learner's exact thought process.
@@ -81,21 +93,24 @@ Mastery is a practice signal for this question bank, not a certification or a gu
 
 ```text
 src/
-  components/       Overview, paths, SQL and Python practice, theory tracks, build project, progress
+  components/       Overview, paths, SQL and code practice, theory tracks, build project, progress
   data/
     curriculum.ts   SQL concepts, question bank, reference answers
     lessons.ts      SQL mini lessons, tips, common mistakes, understanding checks
     theory*.ts      Database theory lessons, books, coverage map; theory-tracks.ts configures both tracks
     python-*.ts     Python concepts, exercises with tests or planted bugs, mini lessons, test helpers
     backend-theory*.ts Backend theory lessons, books and guides, coverage map
+    math-*.ts       Math concepts, NumPy exercises, mini lessons, finite-difference helpers
+    math-theory*.ts Math theory lessons, books, papers and guides, page-level coverage map
+    code-tracks.ts  The Python and math practice tracks: topics, exercises, lessons and wording
     build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
     progress.ts     Adaptive scheduling, mastery, local progress, backup validation
     theory-progress.ts Theory question selection, mastery and review queue for either track
-    python-progress.ts Python exercise selection, mastery and review queue
+    python-progress.ts Exercise selection, mastery and review queue for either code track
     python/harness.py The in-browser pytest runner and thread-free AnyIO shim
-    python.worker.ts Pyodide in an isolated worker; python-runner.ts handles lifecycle and timeout
+    python.worker.ts Pyodide in an isolated worker; python-runner.ts handles lifecycle, extra packages and timeout
     sql-engine.ts   Real SQL execution and result comparison
     sql.worker.ts   WebAssembly engine in an isolated worker
     runner.ts       SQL worker lifecycle and timeout
@@ -134,9 +149,19 @@ For a future AI tutor, add a server-side API rather than placing provider creden
 
 Python exercises live in `src/data/python-basics.ts`, `python-apis.ts` and `python-testing.ts`. A code exercise needs a starter, a reference solution, visible tests and extra tests; a test-writing exercise needs the implementation, a reference test file and planted bugs written as small `mutate()` replacements. `npm test` runs every reference answer and starter through Pyodide, so a new exercise is only accepted when its solution passes, its starter fails and every planted bug is caught. Keep `py-` ids stable. Backend theory lessons use `lessonFactory('be', true)`, which rotates each question's options by a stable, id-based amount so the correct answer's position varies; write options in whatever order reads naturally. To move to a newer Pyodide release, change `PYODIDE_VERSION` in `src/lib/python-request.ts`; the service worker cache follows it.
 
+Math exercises live in `src/data/math-linear.ts`, `math-probability.ts` and `math-optimization.ts` and use the same exercise format as Python; every math exercise loads NumPy through `MATH_PACKAGES`, and hidden tests can import `numerical_gradient` and `numerical_jacobian` from the read-only `numeric.py` in `math-support.ts`. `npm test` grades every math solution and starter in Pyodide with NumPy, and also checks a list of realistic wrong answers. Math theory lessons use `lessonFactory('mt', true)` and cite units from `src/data/math-theory-sources.ts`; PDF page numbers there were read from each PDF's outline or table of contents, and tests check that every unit is used and pages increase in reading order. Keep `math-` and `mt-` ids stable. If Pyodide moves to a new NumPy release, update `NUMPY_VERSION`; a test compares it with `pyodide-lock.json`.
+
 Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+Math for machine learning track:
+
+- [Mathematics for Machine Learning](https://mml-book.com/) — Marc Peter Deisenroth, A. Aldo Faisal and Cheng Soon Ong, Cambridge University Press, 2020. [Free PDF](https://mml-book.github.io/book/mml-book.pdf) for personal use; not for redistribution or derivative works.
+- [Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/itila/book.html) — David J. C. MacKay, Cambridge University Press, 2003. [PDF](https://www.inference.org.uk/itprnn/book.pdf) free to view on screen.
+- Papers: [Adam](https://arxiv.org/abs/1412.6980) (Kingma and Ba), [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101) (Loshchilov and Hutter), [An overview of gradient descent optimization algorithms](https://arxiv.org/abs/1609.04747) (Ruder).
+- Guides: [The Matrix Calculus You Need for Deep Learning](https://explained.ai/matrix-calculus/) (Parr and Howard), [The Matrix Cookbook](https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf) (Petersen and Pedersen), [NumPy documentation](https://numpy.org/doc/stable/).
+- Free next books: [Deep Learning](https://www.deeplearningbook.org/), [Probabilistic Machine Learning: An Introduction](https://probml.github.io/pml-book/book1.html), [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/), [Linear Algebra Done Right](https://linear.axler.net/).
 
 Python and backend track:
 

@@ -1,3 +1,10 @@
+// Planted bugs are small text substitutions of the real implementation, so
+// each one stays a believable mistake. The tests check every replacement applies.
+export function mutate(source: string, from: string, to: string): string {
+  if (!source.includes(from)) throw new Error(`Mutation target not found: ${from}`);
+  return source.replace(from, to);
+}
+
 // Python source is written with this tag so backslashes such as "\r\n" stay
 // literal and nested code can be indented with the surrounding TypeScript.
 export function py(strings: TemplateStringsArray, ...values: unknown[]): string {

@@ -11,6 +11,8 @@ export const RUN_TIMEOUT = 12_000;
 
 let worker: Worker | null = null;
 let booting: Promise<void> | null = null;
+// Extra packages loaded into the current worker, keyed by package name.
+let extras = new Map<string, Promise<void>>();
 let status: EngineStatus = 'idle';
 let nextId = 0;
 const pending = new Map<number, (reply: Reply) => void>();
@@ -33,11 +35,15 @@ function reset(failure: string) {
   worker?.terminate();
   worker = null;
   booting = null;
+  extras = new Map();
   for (const resolve of pending.values()) resolve({ id: -1, failed: failure });
   pending.clear();
 }
 
-function send(request: unknown, timeout: number): Promise<Reply | 'timeout'> {
+function send(
+  message: { request?: unknown; packages?: string[] },
+  timeout: number,
+): Promise<Reply | 'timeout'> {
   if (!worker) {
     worker = new Worker(new URL('./python.worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = (event: MessageEvent<Reply>) => {
@@ -56,14 +62,14 @@ function send(request: unknown, timeout: number): Promise<Reply | 'timeout'> {
       clearTimeout(timer);
       resolve(reply);
     });
-    worker!.postMessage({ id, request });
+    worker!.postMessage({ id, ...message });
   });
 }
 
-export function startPython(): Promise<void> {
+export function startPython(packages: string[] = []): Promise<void> {
   booting ??= (async () => {
     setStatus('loading');
-    const reply = await send(undefined, BOOT_TIMEOUT);
+    const reply = await send({}, BOOT_TIMEOUT);
     if (reply === 'timeout' || !reply.ready) {
       reset('Python could not start.');
       setStatus('failed');
@@ -71,7 +77,30 @@ export function startPython(): Promise<void> {
     }
     setStatus('ready');
   })();
-  return booting;
+  const base = booting;
+  if (!packages.length) return base;
+  return Promise.all(
+    packages.map((name) => {
+      let loading = extras.get(name);
+      if (!loading) {
+        const owner = extras;
+        loading = base.then(async () => {
+          setStatus('loading');
+          const reply = await send({ packages: [name] }, BOOT_TIMEOUT);
+          if (reply === 'timeout' || !reply.ready) {
+            // Keep the interpreter, but allow the download to be retried.
+            owner.delete(name);
+            if (reply === 'timeout') reset(`${name} could not load.`);
+            setStatus('failed');
+            throw new Error(`${name} could not load.`);
+          }
+          setStatus('ready');
+        });
+        extras.set(name, loading);
+      }
+      return loading;
+    }),
+  ).then(() => undefined);
 }
 
 export async function runPython(
@@ -82,7 +111,7 @@ export async function runPython(
 ): Promise<PyEvaluation & { engineError?: boolean }> {
   const graded = mode === 'check' ? false : null;
   try {
-    await startPython();
+    await startPython(question.packages);
   } catch {
     return {
       correct: graded,
@@ -92,7 +121,7 @@ export async function runPython(
         'Python could not load. Check your connection and try again. After one successful start, Python practice also works offline.',
     };
   }
-  const reply = await send(pythonRequest(question, code, mode), timeout);
+  const reply = await send({ request: pythonRequest(question, code, mode) }, timeout);
   if (reply === 'timeout') {
     reset('Stopped after the time limit.');
     setStatus('idle');

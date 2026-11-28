@@ -81,3 +81,34 @@ test('production Python practice works offline after one online start', async ({
   });
   await context.setOffline(false);
 });
+
+test('production math practice loads NumPy once and then works offline', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180_000);
+  const solution =
+    'import numpy as np\n\n\ndef cosine_similarity(a, b):\n    n = np.linalg.norm(a) * np.linalg.norm(b)\n    return 0.0 if n == 0 else float(a @ b / n)\n';
+  await page.goto('/#math-study');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // Reload once so the service worker controls the page and the Python worker.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Cosine similarity' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Code editor for solution.py' }).fill(solution);
+  await page.getByRole('button', { name: 'Run tests', exact: true }).click();
+  await expect(page.getByText('2 of 2 passed')).toBeVisible({ timeout: 120_000 });
+  const wheels = await page.evaluate(async () => {
+    const cache = await caches.open('pyodide-314.0.8');
+    return (await cache.keys()).map((r) => r.url).filter((url) => url.includes('numpy'));
+  });
+  expect(wheels).toHaveLength(1);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Cosine similarity' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Code editor for solution.py' }).fill(solution);
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'You’ve got it.' })).toBeVisible({
+    timeout: 120_000,
+  });
+  await context.setOffline(false);
+});

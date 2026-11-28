@@ -436,7 +436,11 @@ function SourceLibrary({
         return (
           <section className="white-card theory-book" key={book.id}>
             <span className="eyebrow">
-              {book.kind === 'book' ? 'FREE AUTHOR / PUBLISHER SOURCE' : 'OFFICIAL GUIDE'}
+              {book.kind === 'book'
+                ? 'FREE AUTHOR / PUBLISHER SOURCE'
+                : book.kind === 'reference'
+                  ? 'FREE PAPERS AND NOTES'
+                  : 'OFFICIAL GUIDE'}
             </span>
             <h2>{book.title}</h2>
             <p>{book.authors}</p>
@@ -490,7 +494,7 @@ function SourceLibrary({
       })}
       {track.further && (
         <section className="white-card theory-book theory-further">
-          <span className="eyebrow">OPTIONAL · PAID</span>
+          <span className="eyebrow">{track.further.eyebrow ?? 'OPTIONAL · PAID'}</span>
           <h2>{track.further.title}</h2>
           <p>{track.further.text}</p>
           <ul>

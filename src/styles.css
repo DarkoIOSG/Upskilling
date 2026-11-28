@@ -4576,6 +4576,10 @@ tr:last-child td {
   background: #efedf7;
   color: #7f6fae;
 }
+.math-badge {
+  background: #fbf0e5;
+  color: #a87a4f;
+}
 
 /* Python engine status */
 .engine-note {
