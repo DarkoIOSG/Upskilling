@@ -290,11 +290,6 @@ const arxivIds: Record<string, string> = {
   chinchilla: '2203.15556',
   llama3: '2407.21783',
 };
-const keyNames: Record<string, string> = {
-  transformer: 'Transformer',
-  chinchilla: 'Chinchilla',
-  llama3: 'Llama 3',
-};
 
 // Supporting papers: [book, id, label, url].
 const papers: [string, string, string, string][] = [
@@ -538,7 +533,7 @@ export const llmReadings: TheoryReading[] = [
   ...keySections.map(([book, section, title, page]): TheoryReading => ({
     id: `${book}:${section}`,
     book,
-    label: `${keyNames[book]} · ${section} ${title} · p. ${page}`,
+    label: `${section} · ${title} · p. ${page}`,
     url: pdfPage(arxivIds[book], page),
   })),
   ...papers.map(([book, id, label, url]): TheoryReading => ({

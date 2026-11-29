@@ -60,7 +60,7 @@ export interface TheoryBook {
 
 // Everything a theory screen needs: lessons, sources and the track's wording.
 export interface TheoryTrackConfig {
-  id: 'database' | 'backend' | 'math' | 'dl' | 'llm';
+  id: 'database' | 'backend' | 'math' | 'dl' | 'llm' | 'rl';
   lessons: TheoryLesson[];
   modules: readonly string[];
   books: readonly TheoryBook[];

@@ -7,6 +7,7 @@ import {
   BrainCircuit,
   Check,
   Code2,
+  Dices,
   Download,
   GraduationCap,
   LayoutDashboard,
@@ -33,7 +34,14 @@ import MathPath from './components/MathPath';
 import InterviewPrep from './components/InterviewPrep';
 import { Brand, Modal, ProgressBar } from './components/ui';
 import { mathCodeTrack } from './data/code-tracks';
-import { backendTrack, databaseTrack, dlTrack, llmTrack, mathTrack } from './data/theory-tracks';
+import {
+  backendTrack,
+  databaseTrack,
+  dlTrack,
+  llmTrack,
+  mathTrack,
+  rlTrack,
+} from './data/theory-tracks';
 import {
   emptyProgress,
   loadProgress,
@@ -46,8 +54,8 @@ import {
 import type { Attempt } from './lib/types';
 import { recordAttempt } from './lib/progress';
 
-type Track = 'sql' | 'python' | 'math' | 'dl' | 'llm';
-const tracks: Track[] = ['sql', 'python', 'math', 'dl', 'llm'];
+type Track = 'sql' | 'python' | 'math' | 'dl' | 'llm' | 'rl';
+const tracks: Track[] = ['sql', 'python', 'math', 'dl', 'llm', 'rl'];
 const TRACK_KEY = 'upskilling.track';
 // Overview and progress are shared; the middle items follow the chosen track.
 const trackNav = {
@@ -76,6 +84,11 @@ const trackNav = {
     { id: 'llm-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
     { id: 'llm-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
   ],
+  rl: [
+    { id: 'rl', label: 'RL theory', mobile: 'Learn RL', icon: BookOpen },
+    { id: 'rl-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
+    { id: 'rl-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
+  ],
 };
 const pageTrack: Record<string, Track> = {
   path: 'sql',
@@ -94,6 +107,9 @@ const pageTrack: Record<string, Track> = {
   llm: 'llm',
   'llm-interview': 'llm',
   'llm-review': 'llm',
+  rl: 'rl',
+  'rl-interview': 'rl',
+  'rl-review': 'rl',
 };
 const trackHome: Record<Track, string> = {
   sql: 'path',
@@ -101,6 +117,7 @@ const trackHome: Record<Track, string> = {
   math: 'math',
   dl: 'dl',
   llm: 'llm',
+  rl: 'rl',
 };
 const pages = ['overview', 'progress', ...Object.keys(pageTrack)];
 const navFor = (track: Track) => [
@@ -132,6 +149,7 @@ export default function App() {
   const [mathTheoryKey, setMathTheoryKey] = useState(0);
   const [dlLesson, setDlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [llmLesson, setLlmLesson] = useState<{ id?: string; key: number }>({ key: 0 });
+  const [rlLesson, setRlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [settings, setSettings] = useState(false),
     [mobileMenu, setMobileMenu] = useState(false);
   const [message, setMessage] = useState(''),
@@ -212,6 +230,10 @@ export default function App() {
     setLlmLesson((d) => ({ id, key: d.key + 1 }));
     navigate('llm');
   };
+  const openRl = (id?: string) => {
+    setRlLesson((d) => ({ id, key: d.key + 1 }));
+    navigate('rl');
+  };
   const switchTrack = (t: Track) => {
     setTrack(t);
     navigate(trackHome[t]);
@@ -233,7 +255,9 @@ export default function App() {
                 ? openDl()
                 : id === 'llm'
                   ? openLlm()
-                  : navigate(id);
+                  : id === 'rl'
+                    ? openRl()
+                    : navigate(id);
   const record = (a: Attempt) => setProgress((p) => recordAttempt(p, a));
   const today = new Set(todayAttempts(progress).map((a) => a.questionId)).size;
   const exportData = () => {
@@ -324,6 +348,19 @@ export default function App() {
             <span>
               <strong>Large language models</strong>
               <small>Attention to log-probs</small>
+            </span>
+          </button>
+          <button
+            className={`track-switch ${track === 'rl' ? 'active' : ''}`}
+            aria-pressed={track === 'rl'}
+            onClick={() => switchTrack('rl')}
+          >
+            <span className="sql-badge rl-badge">
+              <Dices size={18} />
+            </span>
+            <span>
+              <strong>Reinforcement learning</strong>
+              <small>MDPs to PPO</small>
             </span>
           </button>
         </div>
@@ -535,6 +572,35 @@ export default function App() {
               onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
               onLessons={() => openLlm()}
               onReadLesson={(id) => openLlm(id)}
+            />
+          ) : page === 'rl' ? (
+            <TheoryTrack
+              key={`rl-${rlLesson.key}`}
+              track={rlTrack}
+              initialLesson={rlLesson.id}
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('rl-interview')}
+              onInterview={() => navigate('rl-interview')}
+            />
+          ) : page === 'rl-review' ? (
+            <TheoryTrack
+              key="rl-review"
+              track={rlTrack}
+              initialMode="practice"
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('rl-interview')}
+              onInterview={() => navigate('rl-interview')}
+            />
+          ) : page === 'rl-interview' ? (
+            <InterviewPrep
+              key="rl-interview"
+              track={rlTrack}
+              progress={progress}
+              onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
+              onLessons={() => openRl()}
+              onReadLesson={(id) => openRl(id)}
             />
           ) : page === 'study' ? (
             <Study

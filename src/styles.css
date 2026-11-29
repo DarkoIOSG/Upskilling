@@ -4592,6 +4592,11 @@ tr:last-child td {
   background: #f5ebee;
   color: #96596e;
 }
+.rl-badge,
+.rl-icon {
+  background: #e8f1ec;
+  color: #4d7a62;
+}
 
 /* Interview questions: answered aloud, then compared with model points */
 .interview-section {

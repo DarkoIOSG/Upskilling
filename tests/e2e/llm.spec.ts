@@ -82,7 +82,7 @@ test('a lesson shows interview questions, a follow-up and its mapped sources', a
     page.getByRole('link', { name: /Raschka · Bonus · Converting GPT to Llama 2/ }),
   ).toHaveAttribute('href', /converting-gpt-to-llama2\.ipynb$/);
   await expect(
-    page.getByRole('link', { name: /Llama 3 · 3\.2 Model architecture · p\. 6/ }),
+    page.getByRole('link', { name: /Llama 3 · 3\.2 · Model architecture · p\. 6/ }),
   ).toHaveAttribute('href', 'https://arxiv.org/pdf/2407.21783#page=6');
   await page
     .getByRole('button', { name: 'Practise all of them in interview prep', exact: true })
@@ -116,7 +116,12 @@ test('LLM interview ratings are saved separately from deep learning', async ({ p
   await expect(page.getByText('0 of 60 ready')).toBeVisible();
   await page.goto('/#progress');
   await expect(page.getByText(/1 of 62 interview questions you rated ready/)).toBeVisible();
-  await expect(page.getByText(/0 of 60 interview questions you rated ready/)).toBeVisible();
+  await expect(
+    page
+      .locator('.theory-dashboard')
+      .filter({ has: page.getByRole('heading', { name: 'Deep learning progress' }) })
+      .getByText(/0 of 60 interview questions you rated ready/),
+  ).toBeVisible();
 });
 
 test('the LLM library labels the paid books and links the key papers by page', async ({ page }) => {
@@ -133,7 +138,7 @@ test('the LLM library labels the paid books and links the key papers by page', a
     .locator('summary')
     .click();
   await expect(
-    page.getByRole('link', { name: /Transformer · 3\.2\.1 Scaled dot-product attention · p\. 4/ }),
+    page.getByRole('link', { name: /^3\.2\.1 · Scaled dot-product attention · p\. 4/ }),
   ).toHaveAttribute('href', 'https://arxiv.org/pdf/1706.03762#page=4');
   await expect(page.getByRole('link', { name: /^3\.5 · Hiding future words/ })).toHaveAttribute(
     'href',

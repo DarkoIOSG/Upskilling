@@ -5,6 +5,8 @@ import { dlLessons, dlModules } from './dl-theory';
 import { dlBooks, dlReadings } from './dl-theory-sources';
 import { llmLessons, llmModules } from './llm-theory';
 import { llmBooks, llmFurtherReading, llmReadings } from './llm-theory-sources';
+import { rlLessons, rlModules } from './rl-theory';
+import { rlBooks, rlFurtherReading, rlReadings } from './rl-theory-sources';
 import { mathModules, mathTheoryLessons } from './math-theory';
 import { mathBooks, mathFurtherReading, mathReadings } from './math-theory-sources';
 import { theoryLessons, theoryModules } from './theory';
@@ -136,12 +138,37 @@ export const llmTrack: TheoryTrackConfig = {
   },
 };
 
+export const rlTrack: TheoryTrackConfig = {
+  id: 'rl',
+  lessons: rlLessons,
+  modules: rlModules,
+  books: rlBooks,
+  readings: rlReadings,
+  eyebrow: 'FROM BELLMAN EQUATIONS TO PPO',
+  title: ['Reinforcement learning', 'theory.'],
+  searchPlaceholder: 'Find Bellman, GAE, PPO clipping…',
+  libraryText:
+    'Sutton and Barto’s Reinforcement Learning: An Introduction is the core text and is free from the authors: chapters 1 to 6 and 9 to 13 are mapped section by section, and each link opens the PDF at the right page, with the printed page in the label. OpenAI’s Spinning Up is the practical bridge to policy-gradient code, linked section by section from its key concepts, its derivation of the policy gradient and its algorithm pages. The PPO and GAE papers are mapped by section with links to the page in the PDF, and further papers cover REINFORCE, TRPO, A3C, DQN, DDPG, TD3, SAC, exploration bonuses and what matters in practice. Lessons are original explanations and questions, not a substitute for reading.',
+  further: {
+    eyebrow: 'OPTIONAL · FREE',
+    title: 'Go further: free courses and guides',
+    text: 'Not needed for this track. Each is free and covers the same ground from another angle.',
+    items: rlFurtherReading,
+  },
+  bridge: {
+    title: 'Practise explaining it out loud',
+    text: 'Every lesson has interview questions with the points a strong answer covers and a likely follow-up. Interview prep works through them one at a time and remembers which ones you can already answer.',
+    action: 'Open interview prep',
+  },
+};
+
 export const allTheoryLessons = [
   ...theoryLessons,
   ...backendLessons,
   ...mathTheoryLessons,
   ...dlLessons,
   ...llmLessons,
+  ...rlLessons,
 ];
 export const allInterviewQuestions = allTheoryLessons.flatMap((l) => l.interview ?? []);
 export const interviewIds = allInterviewQuestions.map((q) => q.id);

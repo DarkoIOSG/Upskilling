@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock3,
   Code2,
+  Dices,
   Flame,
   Sigma,
   Sparkles,
@@ -20,6 +21,7 @@ import {
   backendTrack,
   dlTrack,
   llmTrack,
+  rlTrack,
   mathTrack,
 } from '../data/theory-tracks';
 import { codeQuestionById, codeTopicById, mathCodeTrack } from '../data/code-tracks';
@@ -50,6 +52,8 @@ export default function Progress({
   const dlReady = dlInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
   const llmInterview = llmTrack.lessons.flatMap((l) => l.interview ?? []);
   const llmReady = llmInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
+  const rlInterview = rlTrack.lessons.flatMap((l) => l.interview ?? []);
+  const rlReady = rlInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
   const pyMastered = pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
   const independent = progress.attempts.filter((a) => a.correct && !a.assisted).length;
   const accuracy = progress.attempts.length
@@ -190,6 +194,23 @@ export default function Progress({
         </div>
         <button className="button secondary" onClick={() => navigate('llm-interview')}>
           Open LLM interview prep
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon rl-icon">
+          <Dices size={22} />
+        </span>
+        <div>
+          <h2>Reinforcement learning progress</h2>
+          <p>
+            {rlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
+            {rlTrack.lessons.length} lessons mastered ·{' '}
+            {theoryDue(progress, Date.now(), rlTrack.lessons).length} to revisit · {rlReady} of{' '}
+            {rlInterview.length} interview questions you rated ready.
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('rl-interview')}>
+          Open RL interview prep
         </button>
       </section>
       <div className="progress-layout">

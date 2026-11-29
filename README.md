@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first learning app with five tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with six tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation), and **reinforcement learning** (concept lessons from MDPs and Bellman equations to policy gradients, actor-critic methods, PPO, off-policy learning and exploration, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -26,6 +26,13 @@ TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL, Python and NumP
 Browser tests use locally installed Google Chrome. To use Playwright's Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
 
 ## What works
+
+### Reinforcement learning track
+
+- A theory and interview-preparation track focused on understanding rather than implementation: **30 lessons and 90 questions** in eight modules — MDPs, Bellman equations, policy gradients, baselines and variance, actor-critic, TRPO and PPO, on- and off-policy learning, and exploration. It covers, for example, returns and discounting, the Bellman expectation and optimality equations, policy and value iteration, Monte Carlo versus TD, semi-gradient value approximation, the policy gradient theorem and REINFORCE with reward-to-go, why baselines add no bias, n-step and λ-returns, GAE and the separate roles of γ and λ, one-step and advantage actor-critic, Gaussian policies, trust regions and the natural gradient, TRPO, PPO’s clipped objective and its implementation details, importance sampling, SARSA versus Q-learning, the deadly triad, DDPG, TD3 and SAC, bandits and UCB, entropy bonuses and intrinsic motivation.
+- **60 interview questions**, two per lesson, with the points a strong answer covers and a likely follow-up with its answer, in each lesson and in the track’s own **Interview prep** page.
+- A library of **97 mapped units**: 46 sections of Sutton and Barto’s _Reinforcement Learning: An Introduction_ from chapters 1–6 and 9–13 (the core text, a free PDF), each linking to its PDF page and labelled with the printed page; 22 sections of OpenAI’s _Spinning Up_, linked by anchor; 11 sections of the PPO and GAE papers, linked to their PDF pages; and 18 further papers and notes. Four free courses and guides are listed for going further.
+- Worked numbers in the lessons, such as the GAE recursion, UCB scores, PPO clipping and importance-sampling ratios, are recomputed in the unit tests, and a test keeps the correct option from standing out by length.
 
 ### Large language models track
 
@@ -61,7 +68,7 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
 - A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
 - A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
-- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all five tracks, which share the daily goal, streak, history and backup file.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all six tracks, which share the daily goal, streak, history and backup file.
 - Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
 
 ### Database track
@@ -88,6 +95,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A PWA manifest, home screen icons, and service worker caching. Previously loaded assets and SQL tools can work offline after an online visit.
 
 ## Scope of this version
+
+The reinforcement learning track also has no coding exercises; Spinning Up is linked as the bridge to policy-gradient code. Sutton and Barto’s book is free from the authors under CC BY-NC-ND 2.0, but their site serves it over plain HTTP because its HTTPS certificate does not validate, so its links use the official `http://` address. Its section titles and page numbers come from the PDF’s own outline; links open the PDF page and labels give the printed page, which is the PDF page minus 22.
 
 The LLM track also has no coding exercises: it explains the concepts and how to talk about them, and links Raschka’s free notebooks for anyone who wants to implement them. Both of its books are paid, but their authors publish all the code free on GitHub under Apache 2.0, so mapped units open the chapter’s official notebook. Raschka is mapped by the section numbers and titles in his chapter notebooks, which follow the book. O’Reilly’s pages could not be checked automatically, so _Hands-On Large Language Models_ is mapped by the chapter titles in the authors’ repository, with sections named only where the chapter notebook shows them; neither book is given page numbers. The three key papers link to the exact page in their arXiv PDFs. Specific figures in the lessons, such as Llama 3’s architecture, data mix and training stages, come from those papers.
 
@@ -123,6 +132,7 @@ src/
     code-tracks.ts  The Python and math practice tracks: topics, exercises, lessons and wording
     dl-theory*.ts   Deep learning lessons with interview questions, books, papers and coverage map
     llm-theory*.ts  LLM lessons with interview questions, books, key papers and coverage map
+    rl-theory*.ts   Reinforcement learning lessons with interview questions, book, guide, papers and coverage map
     build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
@@ -173,11 +183,19 @@ Math exercises live in `src/data/math-linear.ts`, `math-probability.ts` and `mat
 
 Deep learning lessons live in `src/data/dl-theory-foundations.ts`, `dl-theory-regularization.ts` and `dl-theory-generalization.ts` and use `lessonFactory('dl', true)`, whose optional last argument adds interview questions as `[question, points, follow-up, follow-up answer]`. Interview ids (`dl-<lesson>-iq1`) are stored in backups, so keep them stable. Any theory track gains interview prep by adding interview questions to its lessons and passing `onInterview` to `TheoryTrack`.
 
-LLM lessons live in `src/data/llm-theory-architecture.ts`, `llm-theory-training.ts` and `llm-theory-inference.ts` and use `lessonFactory('llm', true)`; their sources are in `llm-theory-sources.ts`. Keep `llm-` ids stable. Write wrong options as plausible misconceptions of similar length to the correct one, so that the longest option is not a giveaway; the option rotation hides the position, not the length.
+LLM lessons live in `src/data/llm-theory-architecture.ts`, `llm-theory-training.ts` and `llm-theory-inference.ts` and use `lessonFactory('llm', true)`; their sources are in `llm-theory-sources.ts`. Keep `llm-` ids stable. Reinforcement learning lessons live in `src/data/rl-theory-foundations.ts`, `rl-theory-policy.ts` and `rl-theory-offpolicy.ts`, use `lessonFactory('rl', true)` and cite units from `rl-theory-sources.ts`; keep `rl-` ids stable. Reading labels should not repeat the source’s short name, because lessons show them as `short · label`. Write wrong options as plausible misconceptions of similar length to the correct one, so that the longest option is not a giveaway; the option rotation hides the position, not the length.
 
 Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+Reinforcement learning track:
+
+- [Reinforcement Learning: An Introduction, 2nd edition](http://incompleteideas.net/book/the-book-2nd.html) — Richard S. Sutton and Andrew G. Barto, MIT Press, 2018. [Free PDF](http://incompleteideas.net/book/RLbook2020.pdf) under CC BY-NC-ND 2.0.
+- [Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/) — Joshua Achiam, OpenAI, 2018. [Code](https://github.com/openai/spinningup) under MIT.
+- Key papers: [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (Schulman et al., 2017), [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438) (Schulman et al., 2015).
+- Further papers on policy gradients and PPO ([REINFORCE](https://doi.org/10.1007/BF00992696), [policy gradient theorem](https://proceedings.neurips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html), [natural policy gradient](https://proceedings.neurips.cc/paper/2001/hash/4b86abe48d358ecf194c56c69108433e-Abstract.html), [TRPO](https://arxiv.org/abs/1502.05477), [A3C](https://arxiv.org/abs/1602.01783), [Implementation Matters](https://arxiv.org/abs/2005.12729), [What Matters in On-Policy RL](https://arxiv.org/abs/2006.05990), [The 37 Implementation Details of PPO](https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/), [InstructGPT](https://arxiv.org/abs/2203.02155), [DeepSeekMath/GRPO](https://arxiv.org/abs/2402.03300)); value-based and off-policy actor-critic methods ([DQN](https://arxiv.org/abs/1312.5602), [Double DQN](https://arxiv.org/abs/1509.06461), [DDPG](https://arxiv.org/abs/1509.02971), [TD3](https://arxiv.org/abs/1802.09477), [SAC](https://arxiv.org/abs/1801.01290)); and exploration ([pseudo-counts](https://arxiv.org/abs/1606.01868), [curiosity](https://arxiv.org/abs/1705.05363), [RND](https://arxiv.org/abs/1810.12894)).
+- Free extras: [David Silver’s RL lectures](https://www.davidsilver.uk/teaching/), [CS 285 Deep RL](https://rail.eecs.berkeley.edu/deeprlcourse/), [Hugging Face Deep RL Course](https://huggingface.co/learn/deep-rl-course/unit0/introduction), [Lilian Weng’s Policy Gradient Algorithms](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/).
 
 Large language models track:
 
