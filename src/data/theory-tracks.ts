@@ -7,6 +7,8 @@ import { llmLessons, llmModules } from './llm-theory';
 import { llmBooks, llmFurtherReading, llmReadings } from './llm-theory-sources';
 import { rlLessons, rlModules } from './rl-theory';
 import { rlBooks, rlFurtherReading, rlReadings } from './rl-theory-sources';
+import { rlhfLessons, rlhfModules } from './rlhf-theory';
+import { rlhfBooks, rlhfFurtherReading, rlhfReadings } from './rlhf-theory-sources';
 import { mathModules, mathTheoryLessons } from './math-theory';
 import { mathBooks, mathFurtherReading, mathReadings } from './math-theory-sources';
 import { theoryLessons, theoryModules } from './theory';
@@ -162,6 +164,30 @@ export const rlTrack: TheoryTrackConfig = {
   },
 };
 
+export const rlhfTrack: TheoryTrackConfig = {
+  id: 'rlhf',
+  lessons: rlhfLessons,
+  modules: rlhfModules,
+  books: rlhfBooks,
+  readings: rlhfReadings,
+  eyebrow: 'HOW MODELS ARE TUNED TO HUMAN PREFERENCES',
+  title: ['RLHF', 'theory.'],
+  searchPlaceholder: 'Find Bradley–Terry, DPO, LoRA…',
+  libraryText:
+    'Nathan Lambert’s Reinforcement Learning from Human Feedback is the core text and is free online: its chapters on instruction tuning, reward models, reinforcement learning, rejection sampling, direct alignment, preference data, AI feedback, over-optimization and regularization are mapped section by section, and each link opens the section on the web edition. The six papers behind the modern recipe — InstructGPT, Constitutional AI, DPO, LoRA, QLoRA and Tülu 3 — are mapped by section with links to the page in each PDF. Further papers cover the Bradley–Terry model, the origins of RLHF, RLOO and GRPO, IPO and KTO, process reward models, over-optimization, length bias and sycophancy. Lessons are original explanations and questions, not a substitute for reading.',
+  further: {
+    eyebrow: 'OPTIONAL · FREE',
+    title: 'Go further: free courses, guides and libraries',
+    text: 'Not needed for this track. Each is free and helps you put the ideas into practice.',
+    items: rlhfFurtherReading,
+  },
+  bridge: {
+    title: 'Practise explaining it out loud',
+    text: 'Every lesson has interview questions with the points a strong answer covers and a likely follow-up. Interview prep works through them one at a time and remembers which ones you can already answer.',
+    action: 'Open interview prep',
+  },
+};
+
 export const allTheoryLessons = [
   ...theoryLessons,
   ...backendLessons,
@@ -169,6 +195,7 @@ export const allTheoryLessons = [
   ...dlLessons,
   ...llmLessons,
   ...rlLessons,
+  ...rlhfLessons,
 ];
 export const allInterviewQuestions = allTheoryLessons.flatMap((l) => l.interview ?? []);
 export const interviewIds = allInterviewQuestions.map((q) => q.id);

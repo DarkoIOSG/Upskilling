@@ -19,6 +19,7 @@ import {
   llmTrack,
   mathTrack,
   rlTrack,
+  rlhfTrack,
 } from '../src/data/theory-tracks';
 import { codeQuestions, codeTopics } from '../src/data/code-tracks';
 import { questions, topics } from '../src/data/curriculum';
@@ -82,7 +83,15 @@ describe('RL sources', () => {
   });
   it('never repeats a source’s name in a lesson’s reading link, in any track', () => {
     // Lessons show “short · label”, so a label must not start with the short name.
-    for (const track of [databaseTrack, backendTrack, mathTrack, dlTrack, llmTrack, rlTrack])
+    for (const track of [
+      databaseTrack,
+      backendTrack,
+      mathTrack,
+      dlTrack,
+      llmTrack,
+      rlTrack,
+      rlhfTrack,
+    ])
       for (const r of track.readings) {
         const short = track.books.find((b) => b.id === r.book)!.short;
         expect(r.label.startsWith(`${short} ·`), `${track.id} ${r.id}`).toBe(false);

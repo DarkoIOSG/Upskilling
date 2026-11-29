@@ -4597,6 +4597,11 @@ tr:last-child td {
   background: #e8f1ec;
   color: #4d7a62;
 }
+.rlhf-badge,
+.rlhf-icon {
+  background: #e6f0f4;
+  color: #3f7186;
+}
 
 /* Interview questions: answered aloud, then compared with model points */
 .interview-section {

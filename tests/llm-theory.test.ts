@@ -188,10 +188,9 @@ describe('LLM lessons', () => {
     expect(lesson('llm-cross-entropy').body).toContain('ln 50,257 ≈ 10.8');
   });
   it('keeps interview questions unique across tracks and every identity unique', () => {
-    expect(allInterviewQuestions.filter((q) => !q.id.startsWith('rl-'))).toEqual([
-      ...dlInterviewQuestions,
-      ...llmInterviewQuestions,
-    ]);
+    expect(
+      allInterviewQuestions.filter((q) => q.id.startsWith('dl-') || q.id.startsWith('llm-')),
+    ).toEqual([...dlInterviewQuestions, ...llmInterviewQuestions]);
     const topicIds = [...topics, ...allTheoryLessons, ...codeTopics].map((t) => t.id);
     const ids = [...questions, ...allTheoryQuestions, ...codeQuestions].map((q) => q.id);
     expect(new Set(topicIds).size).toBe(topicIds.length);

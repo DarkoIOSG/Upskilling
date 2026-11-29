@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first learning app with six tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation), and **reinforcement learning** (concept lessons from MDPs and Bellman equations to policy gradients, actor-critic methods, PPO, off-policy learning and exploration, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with seven tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation), and **reinforcement learning** (concept lessons from MDPs and Bellman equations to policy gradients, actor-critic methods, PPO, off-policy learning and exploration, with interview preparation), and **RLHF and post-training** (concept lessons on instruction tuning, reward models, PPO for LLMs, KL penalties, rejection sampling, DPO, IPO and KTO, reward hacking, and LoRA and QLoRA, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -26,6 +26,13 @@ TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL, Python and NumP
 Browser tests use locally installed Google Chrome. To use Playwright's Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
 
 ## What works
+
+### RLHF and post-training track
+
+- A theory and interview-preparation track focused on understanding rather than implementation: **27 lessons and 81 questions** in eight modules — instruction tuning, reward models, PPO for LLMs, KL penalties, rejection sampling, direct alignment, reward hacking, and LoRA and QLoRA. It covers, for example, the InstructGPT and Tülu 3 recipes, SFT and chat templates, where instruction data comes from, preference data and its biases, the Bradley–Terry model and reward-model training, process and generative reward models, Constitutional AI, PPO with a value model, RLOO and GRPO, verifiable rewards, the KL penalty and its closed-form optimal policy, KL estimators, the alignment tax, rejection sampling and best-of-n, DPO’s derivation and failure modes, IPO’s bounded target, KTO’s binary feedback, over-optimization and Goodhart’s law, length bias and sycophancy, LoRA’s low-rank update and QLoRA’s 4-bit fine-tuning.
+- **54 interview questions**, two per lesson, with the points a strong answer covers and a likely follow-up with its answer, in each lesson and in the track’s own **Interview prep** page.
+- A library of **84 mapped units**: 46 sections of Nathan Lambert’s _Reinforcement Learning from Human Feedback_ (the core text, free online), linked by section anchor; 19 sections of InstructGPT, Constitutional AI, DPO, LoRA, QLoRA and Tülu 3, linked to their PDF pages; and 19 further papers, from Bradley and Terry to reward-model over-optimization. Four free courses, guides and libraries are listed for going further.
+- Worked numbers in the lessons, such as Bradley–Terry probabilities, RLOO and GRPO advantages, best-of-n KL, DPO and IPO losses and LoRA parameter counts, are recomputed in the unit tests.
 
 ### Reinforcement learning track
 
@@ -68,7 +75,7 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
 - A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
 - A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
-- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all six tracks, which share the daily goal, streak, history and backup file.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all seven tracks, which share the daily goal, streak, history and backup file.
 - Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
 
 ### Database track
@@ -95,6 +102,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A PWA manifest, home screen icons, and service worker caching. Previously loaded assets and SQL tools can work offline after an online visit.
 
 ## Scope of this version
+
+The RLHF and post-training track has no coding exercises. Lambert’s book is free to read at rlhfbook.com under CC BY-NC-SA 4.0 and on arXiv, with a Manning print edition; units link to section anchors of the web edition and are labelled by chapter and section title, without chapter numbers, because the web and print editions order some chapters differently. LoRA and QLoRA are not covered in the book, so those lessons rest on the papers themselves. The six key papers link to exact PDF pages.
 
 The reinforcement learning track also has no coding exercises; Spinning Up is linked as the bridge to policy-gradient code. Sutton and Barto’s book is free from the authors under CC BY-NC-ND 2.0, but their site serves it over plain HTTP because its HTTPS certificate does not validate, so its links use the official `http://` address. Its section titles and page numbers come from the PDF’s own outline; links open the PDF page and labels give the printed page, which is the PDF page minus 22.
 
@@ -133,6 +142,7 @@ src/
     dl-theory*.ts   Deep learning lessons with interview questions, books, papers and coverage map
     llm-theory*.ts  LLM lessons with interview questions, books, key papers and coverage map
     rl-theory*.ts   Reinforcement learning lessons with interview questions, book, guide, papers and coverage map
+    rlhf-theory*.ts RLHF and post-training lessons with interview questions, book, key papers and coverage map
     build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
@@ -183,11 +193,18 @@ Math exercises live in `src/data/math-linear.ts`, `math-probability.ts` and `mat
 
 Deep learning lessons live in `src/data/dl-theory-foundations.ts`, `dl-theory-regularization.ts` and `dl-theory-generalization.ts` and use `lessonFactory('dl', true)`, whose optional last argument adds interview questions as `[question, points, follow-up, follow-up answer]`. Interview ids (`dl-<lesson>-iq1`) are stored in backups, so keep them stable. Any theory track gains interview prep by adding interview questions to its lessons and passing `onInterview` to `TheoryTrack`.
 
-LLM lessons live in `src/data/llm-theory-architecture.ts`, `llm-theory-training.ts` and `llm-theory-inference.ts` and use `lessonFactory('llm', true)`; their sources are in `llm-theory-sources.ts`. Keep `llm-` ids stable. Reinforcement learning lessons live in `src/data/rl-theory-foundations.ts`, `rl-theory-policy.ts` and `rl-theory-offpolicy.ts`, use `lessonFactory('rl', true)` and cite units from `rl-theory-sources.ts`; keep `rl-` ids stable. Reading labels should not repeat the source’s short name, because lessons show them as `short · label`. Write wrong options as plausible misconceptions of similar length to the correct one, so that the longest option is not a giveaway; the option rotation hides the position, not the length.
+LLM lessons live in `src/data/llm-theory-architecture.ts`, `llm-theory-training.ts` and `llm-theory-inference.ts` and use `lessonFactory('llm', true)`; their sources are in `llm-theory-sources.ts`. Keep `llm-` ids stable. Reinforcement learning lessons live in `src/data/rl-theory-foundations.ts`, `rl-theory-policy.ts` and `rl-theory-offpolicy.ts`, use `lessonFactory('rl', true)` and cite units from `rl-theory-sources.ts`; keep `rl-` ids stable. RLHF lessons live in `src/data/rlhf-theory-foundations.ts`, `rlhf-theory-optimization.ts` and `rlhf-theory-direct.ts`, use `lessonFactory('rlhf', true)` and cite units from `rlhf-theory-sources.ts`; keep `rlhf-` ids stable (they do not start with `rl-`). Reading labels should not repeat the source’s short name, because lessons show them as `short · label`. Write wrong options as plausible misconceptions of similar length to the correct one, so that the longest option is not a giveaway; the option rotation hides the position, not the length.
 
 Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+RLHF and post-training track:
+
+- [Reinforcement Learning from Human Feedback](https://rlhfbook.com/) — Nathan Lambert, 2026. Free online under CC BY-NC-SA 4.0 and on [arXiv](https://arxiv.org/abs/2504.12501); [Manning print edition](https://www.manning.com/books/reinforcement-learning-from-human-feedback).
+- Key papers: [InstructGPT](https://arxiv.org/abs/2203.02155), [Constitutional AI](https://arxiv.org/abs/2212.08073), [DPO](https://arxiv.org/abs/2305.18290), [LoRA](https://arxiv.org/abs/2106.09685), [QLoRA](https://arxiv.org/abs/2305.14314), [Tülu 3](https://arxiv.org/abs/2411.15124).
+- Further papers on preference learning and instruction tuning ([Bradley–Terry](https://doi.org/10.2307/2334029), [Christiano et al.](https://arxiv.org/abs/1706.03741), [Ziegler et al.](https://arxiv.org/abs/1909.08593), [learning to summarize](https://arxiv.org/abs/2009.01325), [helpful and harmless assistant](https://arxiv.org/abs/2204.05862), [Llama 2](https://arxiv.org/abs/2307.09288), [FLAN](https://arxiv.org/abs/2109.01652), [Self-Instruct](https://arxiv.org/abs/2212.10560), [LIMA](https://arxiv.org/abs/2305.11206)); RL and direct alignment ([RLOO](https://arxiv.org/abs/2402.14740), [GRPO](https://arxiv.org/abs/2402.03300), [IPO](https://arxiv.org/abs/2310.12036), [KTO](https://arxiv.org/abs/2402.01306), [process reward models](https://arxiv.org/abs/2305.20050)); and reward hacking ([over-optimization](https://arxiv.org/abs/2210.10760), [length](https://arxiv.org/abs/2310.03716), [sycophancy](https://arxiv.org/abs/2310.13548), [reward hacking](https://arxiv.org/abs/2209.13085), [RewardBench](https://arxiv.org/abs/2403.13787)).
+- Free extras: [RLHF book course and code](https://rlhfbook.com/course), [Illustrating RLHF](https://huggingface.co/blog/rlhf), [TRL](https://huggingface.co/docs/trl/index), [PEFT](https://huggingface.co/docs/peft/index).
 
 Reinforcement learning track:
 

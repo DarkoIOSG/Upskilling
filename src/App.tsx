@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Settings2,
   ShieldCheck,
+  ThumbsUp,
   Sigma,
   Sparkles,
   Upload,
@@ -41,6 +42,7 @@ import {
   llmTrack,
   mathTrack,
   rlTrack,
+  rlhfTrack,
 } from './data/theory-tracks';
 import {
   emptyProgress,
@@ -54,8 +56,8 @@ import {
 import type { Attempt } from './lib/types';
 import { recordAttempt } from './lib/progress';
 
-type Track = 'sql' | 'python' | 'math' | 'dl' | 'llm' | 'rl';
-const tracks: Track[] = ['sql', 'python', 'math', 'dl', 'llm', 'rl'];
+type Track = 'sql' | 'python' | 'math' | 'dl' | 'llm' | 'rl' | 'rlhf';
+const tracks: Track[] = ['sql', 'python', 'math', 'dl', 'llm', 'rl', 'rlhf'];
 const TRACK_KEY = 'upskilling.track';
 // Overview and progress are shared; the middle items follow the chosen track.
 const trackNav = {
@@ -89,6 +91,11 @@ const trackNav = {
     { id: 'rl-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
     { id: 'rl-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
   ],
+  rlhf: [
+    { id: 'rlhf', label: 'RLHF theory', mobile: 'Learn RLHF', icon: BookOpen },
+    { id: 'rlhf-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
+    { id: 'rlhf-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
+  ],
 };
 const pageTrack: Record<string, Track> = {
   path: 'sql',
@@ -110,6 +117,9 @@ const pageTrack: Record<string, Track> = {
   rl: 'rl',
   'rl-interview': 'rl',
   'rl-review': 'rl',
+  rlhf: 'rlhf',
+  'rlhf-interview': 'rlhf',
+  'rlhf-review': 'rlhf',
 };
 const trackHome: Record<Track, string> = {
   sql: 'path',
@@ -118,6 +128,7 @@ const trackHome: Record<Track, string> = {
   dl: 'dl',
   llm: 'llm',
   rl: 'rl',
+  rlhf: 'rlhf',
 };
 const pages = ['overview', 'progress', ...Object.keys(pageTrack)];
 const navFor = (track: Track) => [
@@ -150,6 +161,7 @@ export default function App() {
   const [dlLesson, setDlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [llmLesson, setLlmLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [rlLesson, setRlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
+  const [rlhfLesson, setRlhfLesson] = useState<{ id?: string; key: number }>({ key: 0 });
   const [settings, setSettings] = useState(false),
     [mobileMenu, setMobileMenu] = useState(false);
   const [message, setMessage] = useState(''),
@@ -234,6 +246,10 @@ export default function App() {
     setRlLesson((d) => ({ id, key: d.key + 1 }));
     navigate('rl');
   };
+  const openRlhf = (id?: string) => {
+    setRlhfLesson((d) => ({ id, key: d.key + 1 }));
+    navigate('rlhf');
+  };
   const switchTrack = (t: Track) => {
     setTrack(t);
     navigate(trackHome[t]);
@@ -257,7 +273,9 @@ export default function App() {
                   ? openLlm()
                   : id === 'rl'
                     ? openRl()
-                    : navigate(id);
+                    : id === 'rlhf'
+                      ? openRlhf()
+                      : navigate(id);
   const record = (a: Attempt) => setProgress((p) => recordAttempt(p, a));
   const today = new Set(todayAttempts(progress).map((a) => a.questionId)).size;
   const exportData = () => {
@@ -361,6 +379,19 @@ export default function App() {
             <span>
               <strong>Reinforcement learning</strong>
               <small>MDPs to PPO</small>
+            </span>
+          </button>
+          <button
+            className={`track-switch ${track === 'rlhf' ? 'active' : ''}`}
+            aria-pressed={track === 'rlhf'}
+            onClick={() => switchTrack('rlhf')}
+          >
+            <span className="sql-badge rlhf-badge">
+              <ThumbsUp size={18} />
+            </span>
+            <span>
+              <strong>RLHF & post-training</strong>
+              <small>Preferences to LoRA</small>
             </span>
           </button>
         </div>
@@ -601,6 +632,35 @@ export default function App() {
               onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
               onLessons={() => openRl()}
               onReadLesson={(id) => openRl(id)}
+            />
+          ) : page === 'rlhf' ? (
+            <TheoryTrack
+              key={`rlhf-${rlhfLesson.key}`}
+              track={rlhfTrack}
+              initialLesson={rlhfLesson.id}
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('rlhf-interview')}
+              onInterview={() => navigate('rlhf-interview')}
+            />
+          ) : page === 'rlhf-review' ? (
+            <TheoryTrack
+              key="rlhf-review"
+              track={rlhfTrack}
+              initialMode="practice"
+              progress={progress}
+              onRecord={record}
+              onBridge={() => navigate('rlhf-interview')}
+              onInterview={() => navigate('rlhf-interview')}
+            />
+          ) : page === 'rlhf-interview' ? (
+            <InterviewPrep
+              key="rlhf-interview"
+              track={rlhfTrack}
+              progress={progress}
+              onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
+              onLessons={() => openRlhf()}
+              onReadLesson={(id) => openRlhf(id)}
             />
           ) : page === 'study' ? (
             <Study

@@ -9,6 +9,7 @@ import {
   Clock3,
   Code2,
   Dices,
+  ThumbsUp,
   Flame,
   Layers3,
   Play,
@@ -27,7 +28,7 @@ import { pyQuestions, pyTopics } from '../data/python-curriculum';
 import { backendLessons } from '../data/backend-theory';
 import { pyDue, pyMastery } from '../lib/python-progress';
 import { mathCodeTrack } from '../data/code-tracks';
-import { dlTrack, llmTrack, mathTrack, rlTrack } from '../data/theory-tracks';
+import { dlTrack, llmTrack, mathTrack, rlTrack, rlhfTrack } from '../data/theory-tracks';
 export default function Dashboard({
   progress,
   start,
@@ -66,8 +67,8 @@ export default function Dashboard({
             A little better, <span>every day.</span>
           </h1>
           <p>
-            Big goals. Small steps. Build your SQL, Python, backend, math, deep learning, LLM and
-            reinforcement learning skills.
+            Big goals. Small steps. Build your SQL, Python, backend, math, deep learning, LLM,
+            reinforcement learning and RLHF skills.
           </p>
         </div>
         <span className="date-chip">
@@ -210,6 +211,31 @@ export default function Dashboard({
         </div>
         <button className="button secondary" onClick={() => navigate('rl')}>
           Explore reinforcement learning
+          <ArrowRight size={16} />
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon rlhf-icon">
+          <ThumbsUp size={23} />
+        </span>
+        <div>
+          <span className="eyebrow">NEW LEARNING TRACK</span>
+          <h2>RLHF and post-training, from reward models to LoRA.</h2>
+          <p>
+            {rlhfTrack.lessons.length} lessons on instruction tuning, reward models, PPO for LLMs,
+            KL penalties, rejection sampling, DPO, IPO and KTO, reward hacking and LoRA ·{' '}
+            {rlhfTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
+            questions with model answers ·{' '}
+            {rlhfTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
+            mastered
+            {theoryDue(progress, Date.now(), rlhfTrack.lessons).length
+              ? ` · ${theoryDue(progress, Date.now(), rlhfTrack.lessons).length} to revisit`
+              : ''}
+            .
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('rlhf')}>
+          Explore RLHF
           <ArrowRight size={16} />
         </button>
       </section>
