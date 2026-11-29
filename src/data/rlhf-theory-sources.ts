@@ -3,8 +3,8 @@ import type { TheoryBook, TheoryReading } from '../lib/theory-types';
 // Every URL was checked when this track was written (November 2026).
 // Lambert’s book is read online at rlhfbook.com; units link to the section
 // anchors of each chapter page, with chapter and section titles taken from
-// those pages. Chapter numbers are left out because the web and print
-// editions order some chapters differently. The six key papers link straight
+// those pages. Chapter numbers are left out because the print edition’s
+// numbering was not checked. The six key papers link straight
 // to the page in the arXiv PDF.
 export const RLHF_BOOK = 'https://rlhfbook.com/';
 export const RLHF_ARXIV = 'https://arxiv.org/abs/2504.12501';

@@ -3,7 +3,7 @@ import type { TheoryBook, TheoryReading } from '../lib/theory-types';
 // Every URL was checked when this track was written (November 2026).
 // Both books are paid; their authors publish the code for every chapter free on
 // GitHub, so mapped units open the official notebook for that chapter.
-// Raschka's section numbers and titles come from his chapter notebooks, which
+// Raschka's section numbers and titles come from the chapter notebooks, which
 // follow the book. Hands-On Large Language Models is mapped by the chapter
 // titles in the authors' repository, with sections named only where the
 // chapter notebook shows them; no page numbers are claimed for either book.
