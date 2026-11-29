@@ -28,7 +28,11 @@ export const generalizationLessons = [
     [
       [
         'For squared error, what makes up the expected test error?',
-        ['Noise plus squared bias plus variance', 'Only variance', 'Bias times variance'],
+        [
+          'Noise plus squared bias plus variance',
+          'Squared bias plus variance, with no noise term',
+          'Noise plus bias times variance',
+        ],
         0,
         'The decomposition is exact for squared loss: an irreducible noise term, the squared bias of the average fitted model, and the variance across training sets.',
       ],
@@ -41,9 +45,9 @@ export const generalizationLessons = [
       [
         'Why choose hyperparameters on a validation set rather than on the test set?',
         [
-          'So that the test set remains an unbiased estimate of performance on new data',
-          'Because the validation set is larger',
-          'Because the test set has no labels',
+          'So the test set stays an unbiased estimate of performance on new data',
+          'Because validation sets are larger, giving more reliable estimates',
+          'Because the validation set comes from the same distribution as training',
         ],
         0,
         'Any choice made using test data fits the test data a little, which makes the final test score optimistic.',
@@ -97,9 +101,9 @@ export const generalizationLessons = [
       [
         'Where does the test-error peak of double descent occur?',
         [
-          'Near the interpolation threshold, where the model can only just fit the training data',
-          'At the smallest model size',
-          'At infinite model size',
+          'Near the interpolation threshold, where the model can only just fit the data',
+          'At the smallest model sizes, where the model badly underfits the data',
+          'At the largest model sizes, once the model has far more parameters than data',
         ],
         0,
         'At the threshold there are few ways to fit the data, so the fit must bend sharply around the noise; with more capacity, smoother fits become available.',
@@ -108,7 +112,7 @@ export const generalizationLessons = [
         'What is epoch-wise double descent?',
         [
           'Test error rising and then falling again as training continues',
-          'Training loss increasing over the epochs',
+          'Training loss rising and then falling again as training continues',
           'Validation loss falling twice as fast as training loss',
         ],
         0,
@@ -117,9 +121,9 @@ export const generalizationLessons = [
       [
         'How can more training data hurt near the interpolation threshold?',
         [
-          'More data moves the threshold to larger models, so a fixed-size model can end up closer to the peak',
-          'More data always increases bias',
-          'It cannot; more data always helps',
+          'More data moves the threshold to larger models, so a fixed model can land near the peak',
+          'More data always increases bias, which outweighs the drop in variance it brings',
+          'It cannot; under double descent, more data always lowers the test error',
         ],
         0,
         'Nakkiran and colleagues showed sample-wise non-monotonicity: for a model near the threshold, more samples can raise test error temporarily.',
@@ -174,8 +178,8 @@ export const generalizationLessons = [
         'What did Zhang and colleagues show by training on randomly shuffled labels?',
         [
           'Standard networks can memorize random labels to zero training error',
-          'Networks cannot fit random labels',
-          'Random labels improve test accuracy',
+          'Standard networks fit random labels only after their width is greatly increased',
+          'Training on random labels improves test accuracy on the real labels',
         ],
         0,
         'The same networks that generalize on real labels can fit completely random ones, so capacity alone cannot explain generalization.',
@@ -184,8 +188,8 @@ export const generalizationLessons = [
         'Why do classical capacity measures fail to explain the result?',
         [
           'They depend only on the model class, which is the same for real and random labels',
-          'They are too expensive to compute',
-          'They only apply to linear models',
+          'They are too expensive to compute for networks with millions of weights',
+          'They apply only to linear models, not to networks with hidden layers',
         ],
         0,
         'A bound that depends only on the hypothesis class must allow the memorization the experiment demonstrates, so it says little about the case with real labels.',
@@ -193,9 +197,9 @@ export const generalizationLessons = [
       [
         'Which statement about explicit regularization did the paper support?',
         [
-          'It helps somewhat but is neither necessary nor sufficient for good generalization',
-          'It is the main reason networks generalize',
-          'It prevents networks from fitting random labels',
+          'It helps somewhat but is neither necessary nor sufficient for generalization',
+          'It is the main reason that deep networks generalize well in practice',
+          'It stops networks from fitting random labels, which explains generalization',
         ],
         0,
         'Networks generalized well without weight decay, dropout or augmentation, and could still memorize random labels with them.',
@@ -250,8 +254,8 @@ export const generalizationLessons = [
         'What did Keskar and colleagues associate with large-batch training?',
         [
           'Convergence to sharper minima and worse generalization',
-          'Faster convergence to flatter minima',
-          'No difference in generalization',
+          'Convergence to flatter minima and better generalization',
+          'Faster convergence with no change in generalization',
         ],
         0,
         'Their experiments linked the generalization gap of large-batch training to sharper solutions found with less gradient noise.',
@@ -259,9 +263,9 @@ export const generalizationLessons = [
       [
         'Why might flat minima generalize better?',
         [
-          'A small shift between the training and test loss surfaces leaves a flat region low but can lift a sharp one',
-          'Flat minima have fewer parameters',
-          'Flat minima always have lower training loss',
+          'A small train–test shift in the loss surface barely lifts a flat minimum',
+          'Flat minima always reach lower training loss than sharp minima can',
+          'Flat minima are reached sooner, leaving less training time to overfit',
         ],
         0,
         'Robustness to small perturbations of the parameters or the data is the intuition behind methods that seek flatness.',
@@ -269,9 +273,9 @@ export const generalizationLessons = [
       [
         'Why is sharpness a contested measure?',
         [
-          'Rescaling a ReLU network’s weights can change sharpness without changing the function',
-          'It cannot be computed for neural networks',
-          'All minima of a network have the same sharpness',
+          'Rescaling a ReLU network’s weights can change sharpness but not the function',
+          'Sharpness cannot be computed for networks with more than one hidden layer',
+          'Every minimum of a given network has exactly the same sharpness value',
         ],
         0,
         'Dinh and colleagues showed that function-preserving reparameterizations make sharpness arbitrary unless it is defined carefully.',
@@ -325,9 +329,9 @@ export const generalizationLessons = [
       [
         'What is a winning ticket in the lottery ticket hypothesis?',
         [
-          'A sparse subnetwork that, trained from its original initial weights, matches the full network',
-          'The best random seed',
-          'The largest weights after training',
+          'A sparse subnetwork that, reset to its initial weights, trains to full accuracy',
+          'A random seed whose initialization trains much faster than the others',
+          'The largest weights after training, which can be kept and fine-tuned alone',
         ],
         0,
         'Frankle and Carbin found such subnetworks by iterative magnitude pruning, resetting the remaining weights to their initial values each round.',
@@ -342,8 +346,8 @@ export const generalizationLessons = [
         'What is grokking?',
         [
           'Generalization that appears long after the training set has been fit',
-          'Fitting the training set faster than usual',
-          'Forgetting earlier tasks',
+          'Fitting the training set much faster than the learning rate suggests',
+          'Sudden forgetting of an earlier task when training on a new one',
         ],
         0,
         'On small algorithmic datasets, validation accuracy jumped long after training accuracy reached 100%, and weight decay made it happen sooner.',
@@ -402,7 +406,7 @@ export const generalizationLessons = [
       ],
       [
         'With a scaling exponent of 0.076 for parameters, what does a 10× larger model do to the loss term that depends on size?',
-        ['Multiplies it by about 0.84', 'Halves it', 'Multiplies it by 0.1'],
+        ['Multiplies it by about 0.84', 'Multiplies it by about 0.5', 'Multiplies it by about 0.1'],
         0,
         '10^−0.076 ≈ 0.84, a 16% reduction for every tenfold increase.',
       ],
@@ -472,8 +476,8 @@ export const generalizationLessons = [
         'What did Chinchilla conclude about allocating a compute budget?',
         [
           'Parameters and training tokens should grow in equal proportion',
-          'Model size should grow much faster than data',
-          'Dataset size does not matter',
+          'Parameters should grow much faster than training tokens',
+          'Training tokens should grow much faster than parameters',
         ],
         0,
         'Hoffmann and colleagues found that N and D should both scale as about C^0.5, roughly 20 tokens per parameter.',
@@ -481,9 +485,9 @@ export const generalizationLessons = [
       [
         'Chinchilla used the same compute as Gopher. How did the two differ?',
         [
-          'Chinchilla had 4 times fewer parameters and almost 5 times as many training tokens, and performed better',
-          'Chinchilla was larger and trained on less data',
-          'They were identical except for the data mix',
+          'Chinchilla had 4× fewer parameters and almost 5× more tokens, and did better',
+          'Chinchilla had 4× more parameters and 5× fewer tokens, and did better',
+          'They matched in size and data, differing only in the data mix',
         ],
         0,
         'Seventy billion parameters on 1.4 trillion tokens, against Gopher’s 280 billion on 300 billion, outperformed Gopher on most evaluations.',
@@ -538,8 +542,8 @@ export const generalizationLessons = [
         'According to Muennighoff and colleagues, how much does repeating data for up to about four epochs hurt?',
         [
           'Very little, compared with the same number of unique tokens',
-          'It doubles the loss',
-          'It makes training diverge',
+          'About as much as halving the dataset, even for two epochs',
+          'Enough to make training diverge after the second epoch',
         ],
         0,
         'Up to roughly four epochs, repeated data was nearly as useful as fresh data; beyond that, returns fell quickly.',
@@ -547,9 +551,9 @@ export const generalizationLessons = [
       [
         'Why might you train a smaller model than Chinchilla-optimal on more data?',
         [
-          'Its lower inference cost outweighs the extra training compute when it will serve a lot of traffic',
-          'Smaller models always reach lower loss',
-          'Chinchilla scaling only applies to images',
+          'Its lower inference cost outweighs the extra training compute at high traffic',
+          'Smaller models always reach a lower loss for the same training compute',
+          'Chinchilla’s rule applies only to models above about 100B parameters',
         ],
         0,
         'Sardana and colleagues showed that including inference demand moves the optimum toward smaller models trained for longer.',
@@ -613,9 +617,9 @@ export const generalizationLessons = [
       [
         'What did Wei and colleagues mean by an emergent ability?',
         [
-          'One absent in smaller models but present in larger ones, and not predictable by extrapolating smaller models’ performance',
-          'Any ability of a large model',
-          'An ability that appears after fine-tuning',
+          'Absent in smaller models, present in larger ones, and not predictable by extrapolation',
+          'Any ability a large model has that its training data does not mention',
+          'An ability that appears only after instruction fine-tuning, at any scale',
         ],
         0,
         'They defined emergence by its unpredictability from smaller scales, often seen as a sharp rise in a task metric.',
@@ -623,16 +627,16 @@ export const generalizationLessons = [
       [
         'What was Schaeffer and colleagues’ main explanation for apparent emergence?',
         [
-          'Discontinuous or nonlinear metrics, such as exact match, turn smooth improvement into sudden jumps',
-          'Bugs in the evaluation code',
-          'Leakage of test data into training',
+          'Discontinuous metrics, such as exact match, turn smooth improvement into jumps',
+          'Leakage of benchmark test data into the larger models’ training sets',
+          'Larger models switch to a qualitatively different internal algorithm',
         ],
         0,
         'With continuous metrics the same models improved smoothly, and the authors could create apparent emergence just by changing the metric.',
       ],
       [
         'Per-token accuracy is 0.8 on a 4-token answer scored by exact match. Assuming independent errors, what is the expected exact-match accuracy?',
-        ['About 41%', '80%', '20%'],
+        ['About 41%', 'About 80%', 'About 20%'],
         0,
         '0.8⁴ ≈ 0.41. Exact match multiplies the per-token accuracies, which is why it rises sharply only late.',
       ],

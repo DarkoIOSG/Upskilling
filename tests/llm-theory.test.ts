@@ -144,6 +144,14 @@ describe('LLM lessons', () => {
     const patterns = new Set(llmLessons.map((l) => l.checks.map((q) => q.answer).join('')));
     expect(patterns.size).toBeGreaterThan(8);
   });
+  it('does not make the correct answer stand out by length', () => {
+    const longestWrong = (q: (typeof llmQuestions)[number]) =>
+      Math.max(...q.options.filter((_, i) => i !== q.answer).map((o) => o.length));
+    const longest = llmQuestions.filter((q) => q.options[q.answer].length > longestWrong(q));
+    expect(longest.length / llmQuestions.length).toBeLessThanOrEqual(0.6);
+    for (const q of llmQuestions)
+      expect(q.options[q.answer].length / longestWrong(q), q.id).toBeLessThanOrEqual(1.3);
+  });
   it('gives every lesson two interview questions with model points and a follow-up', () => {
     expect(llmInterviewQuestions).toHaveLength(62);
     for (const l of llmLessons) {

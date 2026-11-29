@@ -101,6 +101,14 @@ describe('deep learning lessons', () => {
     const patterns = new Set(dlLessons.map((l) => l.checks.map((q) => q.answer).join('')));
     expect(patterns.size).toBeGreaterThan(8);
   });
+  it('does not make the correct answer stand out by length', () => {
+    const longestWrong = (q: (typeof dlQuestions)[number]) =>
+      Math.max(...q.options.filter((_, i) => i !== q.answer).map((o) => o.length));
+    const longest = dlQuestions.filter((q) => q.options[q.answer].length > longestWrong(q));
+    expect(longest.length / dlQuestions.length).toBeLessThanOrEqual(0.6);
+    for (const q of dlQuestions)
+      expect(q.options[q.answer].length / longestWrong(q), q.id).toBeLessThanOrEqual(1.3);
+  });
   it('gives every lesson two interview questions with model points and a follow-up', () => {
     expect(dlInterviewQuestions).toHaveLength(60);
     for (const lesson of dlLessons) {

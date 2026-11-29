@@ -28,9 +28,9 @@ export const regularizationLessons = [
       [
         'Why does batch normalization include a learnable scale γ and shift β?',
         [
-          'So the layer can represent any mean and variance, including undoing the normalization',
-          'To make the batch statistics exact',
-          'To replace the weights of the next layer',
+          'So the layer can still represent any mean and variance, even undoing the normalization',
+          'So the batch statistics become exact rather than estimates from the batch',
+          'So the next layer’s weights can be removed, since γ and β replace them',
         ],
         0,
         'Forcing every feature to zero mean and unit variance would limit what the network can express; γ and β restore that freedom while keeping the benefits.',
@@ -39,8 +39,8 @@ export const regularizationLessons = [
         'What does a batch norm layer use at inference time?',
         [
           'Running averages of the mean and variance collected during training',
-          'The statistics of the test batch',
-          'No normalization at all',
+          'The mean and variance of whatever batch of test inputs it is given',
+          'No normalization, because the learned γ and β already absorb it',
         ],
         0,
         'Fixed statistics make each prediction deterministic and independent of the other examples in the batch.',
@@ -49,8 +49,8 @@ export const regularizationLessons = [
         'Over which dimensions does batch norm compute its statistics in a convolutional layer?',
         [
           'The batch and both spatial dimensions, once per channel',
-          'Each pixel separately',
-          'All channels together',
+          'The batch dimension only, once per channel and pixel position',
+          'All channels and spatial positions, once per example',
         ],
         0,
         'Every position in a feature map shares the same filter, so the statistics, γ and β are shared within each channel.',
@@ -104,9 +104,9 @@ export const regularizationLessons = [
       [
         'Why does batch normalization struggle with very small batches?',
         [
-          'The batch mean and variance become noisy estimates, destabilizing training and the running averages',
-          'It needs at least one example per class',
-          'Small batches make γ and β impossible to learn',
+          'Batch statistics become noisy estimates, destabilizing training and running averages',
+          'It needs at least one example of every class in each batch to normalize',
+          'Small batches leave too few gradient steps for γ and β to converge',
         ],
         0,
         'Statistics from two or four examples vary a lot from batch to batch, so the normalization itself becomes a large source of noise.',
@@ -124,9 +124,9 @@ export const regularizationLessons = [
       [
         'Why can batch norm leak information between examples?',
         [
-          'Each example’s output depends on the statistics of the other examples in its batch',
-          'It stores examples in its running averages',
-          'It shares labels across the batch',
+          'Each example’s output depends on the statistics of the others in its batch',
+          'Its running averages store copies of recent training examples',
+          'Its γ and β are updated from the labels of the whole batch at once',
         ],
         0,
         'Batch-mates influence each normalized value, which methods that compare examples within a batch must account for, for example by shuffling batch norm across devices.',
@@ -180,9 +180,9 @@ export const regularizationLessons = [
       [
         'What did Santurkar and colleagues find when they injected noise after batch norm layers?',
         [
-          'Networks still trained nearly as well, so reducing covariate shift is not the key',
-          'Training failed completely',
-          'Batch norm stopped working only in convolutional networks',
+          'Networks still trained nearly as well, so covariate shift is not the key',
+          'Training failed, confirming that covariate shift is the key problem',
+          'Batch norm stopped helping, but only in convolutional networks',
         ],
         0,
         'Deliberately increasing the distribution shift barely hurt, which undermined internal covariate shift as the main explanation.',
@@ -191,8 +191,8 @@ export const regularizationLessons = [
         'Which explanation for batch norm’s benefit did that work support?',
         [
           'It makes the loss landscape and its gradients smoother',
-          'It reduces the number of parameters',
-          'It removes the need for nonlinearities',
+          'It keeps each layer’s input distribution fixed during training',
+          'It acts mainly as a regularizer by adding noise to activations',
         ],
         0,
         'A smoother loss with more predictable gradients allows larger, safer steps, which matches the higher learning rates batch norm enables.',
@@ -201,8 +201,8 @@ export const regularizationLessons = [
         'A layer’s output does not change when its incoming weights are scaled. How does weight decay interact with it?',
         [
           'Shrinking the weights raises the effective learning rate',
-          'Weight decay has no effect on such layers',
-          'It lowers the effective learning rate',
+          'Weight decay has no effect, since the output ignores the scale',
+          'Shrinking the weights lowers the effective learning rate',
         ],
         0,
         'With scale invariance the gradient shrinks as the weights grow, so smaller weights mean larger relative updates.',
@@ -251,7 +251,11 @@ export const regularizationLessons = [
     [
       [
         'Over which dimension does layer normalization compute its statistics in a transformer?',
-        ['The features of each token', 'The batch', 'The sequence positions'],
+        [
+          'The features of each token',
+          'The batch, for each feature',
+          'The positions, for each feature',
+        ],
         0,
         'Each token’s vector is normalized on its own, so the result does not depend on other tokens or other examples.',
       ],
@@ -264,9 +268,9 @@ export const regularizationLessons = [
       [
         'Why does layer norm behave the same in training and inference?',
         [
-          'Its statistics come from each example alone, so there are no running averages to switch to',
-          'It is disabled at inference',
-          'It stores the batch statistics',
+          'Its statistics come from each example alone, so there are no running averages',
+          'It is switched off at inference, so only training uses it at all',
+          'It freezes the last training batch’s statistics for use at inference',
         ],
         0,
         'Without any dependence on the batch, there is nothing to estimate in advance and no mode to switch.',
@@ -319,16 +323,16 @@ export const regularizationLessons = [
     [
       [
         'Which formula describes a pre-norm residual sublayer?',
-        ['x + F(Norm(x))', 'Norm(x + F(x))', 'Norm(F(x))'],
+        ['x + F(Norm(x))', 'Norm(x + F(x))', 'x + Norm(F(x))'],
         0,
         'Pre-norm normalizes only the branch’s input, so the residual stream passes through unchanged.',
       ],
       [
         'Why do post-norm transformers typically need learning-rate warm-up?',
         [
-          'The gradients of parameters near the output are large at initialization',
-          'They have no residual connections',
-          'Their layer norm uses batch statistics',
+          'Gradients of parameters near the output are large at initialization',
+          'They have no residual connections, so early gradients vanish',
+          'Their layer norm uses batch statistics that are noisy early on',
         ],
         0,
         'Xiong and colleagues showed that in post-norm the gradient scale near the output is large at the start, so big early steps destabilize training.',
@@ -336,9 +340,9 @@ export const regularizationLessons = [
       [
         'What is a known downside of pre-norm?',
         [
-          'The residual stream’s scale grows with depth, diluting later layers and needing a final normalization',
-          'It cannot be trained with Adam',
-          'It requires batch statistics',
+          'The residual stream grows with depth, diluting later layers’ contributions',
+          'Gradients near the output become large, so it needs a long warm-up',
+          'It needs batch statistics, so it breaks with small batches',
         ],
         0,
         'Each sublayer adds to an unnormalized stream, so the stream grows and each new contribution is relatively smaller.',
@@ -394,9 +398,9 @@ export const regularizationLessons = [
       [
         'Why is adding an L2 penalty to the loss not the same as weight decay when using Adam?',
         [
-          'Adam divides the penalty’s gradient by each parameter’s gradient scale, so the shrinkage is uneven',
-          'Adam ignores the loss',
-          'Weight decay only works with SGD',
+          'Adam rescales the penalty’s gradient per parameter, so the shrinkage is uneven',
+          'Adam’s momentum cancels the penalty’s gradient after a few steps',
+          'Weight decay applies only to biases, while L2 applies to weights',
         ],
         0,
         'Adaptive scaling turns a uniform penalty into one that is weak for parameters with large gradients. AdamW applies the decay directly to the weights instead.',
@@ -405,8 +409,8 @@ export const regularizationLessons = [
         'What does an L1 penalty tend to do that L2 does not?',
         [
           'Set some weights exactly to zero',
-          'Make all weights equal',
-          'Make the training loss infinite',
+          'Make all weights roughly equal in size',
+          'Shrink large weights faster than small ones',
         ],
         0,
         'L1’s constant pull toward zero, and the corners of its unit ball, produce sparse solutions.',
@@ -461,8 +465,8 @@ export const regularizationLessons = [
         'What does finite-step gradient descent approximately minimize, according to the analysis UDL describes?',
         [
           'The loss plus a term proportional to the learning rate times the squared gradient norm',
-          'Exactly the loss alone',
-          'The sum of squared weights',
+          'The loss plus a term proportional to the learning rate times the squared weight norm',
+          'Exactly the training loss, since each step follows the gradient',
         ],
         0,
         'Discrete steps depart from gradient flow in a way that acts like an extra penalty on large gradients, favouring flatter regions.',
@@ -471,8 +475,8 @@ export const regularizationLessons = [
         'Starting from zero, which solution does gradient descent find for an underdetermined least-squares problem?',
         [
           'The minimum-norm solution that fits the data',
-          'A random solution',
-          'The solution with the largest weights',
+          'A random solution among those that fit the data',
+          'The sparsest solution that fits the data',
         ],
         0,
         'Every update lies in the span of the training inputs, so the limit is the interpolating solution of smallest norm.',
@@ -481,8 +485,8 @@ export const regularizationLessons = [
         'How do batch size and learning rate relate to implicit regularization?',
         [
           'Larger learning rates and smaller batches strengthen the implicit effect',
-          'Only the number of epochs matters',
-          'Batch size never affects which solution is found',
+          'Smaller learning rates and larger batches strengthen the implicit effect',
+          'Only the number of epochs matters, not the step size or batch size',
         ],
         0,
         'Both scale the step-size and noise terms of the modified loss, which is why they influence generalization, not just speed.',
@@ -537,8 +541,8 @@ export const regularizationLessons = [
         'Why does early stopping act as a regularizer?',
         [
           'It limits how far the weights move from their small initial values',
-          'It deletes neurons',
-          'It adds noise to the labels',
+          'It removes the neurons that were least useful during training',
+          'It adds noise to the labels in the last epochs of training',
         ],
         0,
         'For linear models it is approximately an L2 penalty whose strength decreases with training time, and in deep networks it similarly limits complexity.',
@@ -547,15 +551,19 @@ export const regularizationLessons = [
         'Why does averaging several independently trained networks help?',
         [
           'Their errors are partly independent, so averaging reduces variance',
-          'It increases the bias',
-          'It is equivalent to training one network for longer',
+          'Averaging reduces bias, because each single network underfits',
+          'It is equivalent to training one network for more epochs',
         ],
         0,
         'Different initializations and data orders lead to different mistakes, and averaging cancels some of them.',
       ],
       [
         'What should be used to choose the early-stopping point?',
-        ['A validation set, separate from the test set', 'The training loss', 'The test set'],
+        [
+          'A validation set, kept separate from the test set',
+          'The training loss, stopping when it stops falling',
+          'The test set, since it best reflects new data',
+        ],
         0,
         'Using test data for any decision makes the test estimate optimistic.',
       ],
@@ -612,9 +620,9 @@ export const regularizationLessons = [
       [
         'How did Srivastava and colleagues interpret dropout?',
         [
-          'As training an ensemble of exponentially many thinned networks that share weights',
-          'As a way to speed up training',
-          'As a replacement for backpropagation',
+          'As training an ensemble of exponentially many thinned networks sharing weights',
+          'As a cheaper approximation of training with a smaller learning rate',
+          'As a form of data augmentation applied to the training inputs only',
         ],
         0,
         'Every dropout mask defines a subnetwork, and the full network at test time approximates averaging their predictions.',
@@ -622,9 +630,9 @@ export const regularizationLessons = [
       [
         'Why do many large language models use little or no dropout?',
         [
-          'They see enormous datasets for about one pass, so overfitting is not the limiting problem',
-          'Dropout cannot be used with attention',
-          'Dropout only works for convolutions',
+          'They see huge datasets about once, so overfitting is not the limiting problem',
+          'Dropout is mathematically incompatible with attention layers',
+          'Layer normalization already removes any benefit dropout could add',
         ],
         0,
         'With far more data than the model can memorize, regularization matters less than capacity and compute, and dropout mainly slows learning.',
@@ -678,25 +686,25 @@ export const regularizationLessons = [
       [
         'What does data augmentation encode into training?',
         [
-          'Invariances that the true labels have, such as a flip not changing an object’s class',
-          'A prior that the weights are small',
-          'The test set',
+          'Invariances the true labels have, such as a flip not changing the class',
+          'A prior that the weights should be small, like weight decay',
+          'Extra information about the test distribution that training lacks',
         ],
         0,
         'Each augmented example tells the model that the transformation should not change its prediction.',
       ],
       [
         'With 5 classes and label smoothing ε = 0.1, what is the target probability for the true class?',
-        ['0.92', '0.9', '1.0'],
+        ['0.92', '0.9', '0.98'],
         0,
         'The target is (1 − ε) times the one-hot vector plus ε/K: 0.9 + 0.1/5 = 0.92 for the true class and 0.02 for each of the others.',
       ],
       [
         'Why is fine-tuning a pretrained model such an effective regularizer?',
         [
-          'The pretrained features already capture general structure, so few task examples are needed',
-          'It removes the need for a validation set',
-          'Pretraining makes the model smaller',
+          'Pretrained features already capture general structure, so few task examples are needed',
+          'Pretraining shrinks the model, so it has less capacity left to overfit the task',
+          'Fine-tuning freezes every layer, so the model cannot overfit the small task',
         ],
         0,
         'Starting near a good solution limits how far fine-tuning must move, which limits overfitting to the small task dataset.',

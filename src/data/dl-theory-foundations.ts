@@ -39,16 +39,20 @@ export const foundationLessons = [
       [
         'What does the universal approximation theorem guarantee?',
         [
-          'A wide enough one-hidden-layer network can approximate any continuous function on a bounded domain',
-          'Gradient descent will find the best weights',
-          'A network that fits its training data will generalize',
+          'One wide hidden layer can approximate any continuous function on a bounded domain',
+          'Gradient descent will find weights that approximate any continuous function',
+          'A network that can fit its training data will also generalize to new data',
         ],
         0,
         'It is an existence statement about representation. It says nothing about training, the number of units required, or generalization.',
       ],
       [
         'A ReLU network has a scalar input. What kind of function of x does it compute?',
-        ['Continuous and piecewise linear', 'Smooth everywhere', 'A polynomial'],
+        [
+          'Continuous and piecewise linear',
+          'Smooth, with continuous derivatives',
+          'Piecewise constant, like a step function',
+        ],
         0,
         'Every ReLU is linear on each side of zero, and compositions of continuous piecewise linear functions stay continuous and piecewise linear.',
       ],
@@ -101,8 +105,8 @@ export const foundationLessons = [
         'For a fixed number of parameters, how can the maximum number of linear regions of a ReLU network grow?',
         [
           'Exponentially with depth, polynomially with width',
-          'Linearly with both',
-          'Exponentially with width, but not with depth',
+          'Polynomially with depth, exponentially with width',
+          'Linearly with depth, and linearly with width',
         ],
         0,
         'Each layer can fold the regions created by the earlier layers, so their count compounds with depth, while widening a layer adds regions more slowly.',
@@ -110,9 +114,9 @@ export const foundationLessons = [
       [
         'A 56-layer plain network has higher training error than a 20-layer one. What does that indicate?',
         [
-          'An optimization difficulty, since the deeper network could represent the shallower one',
-          'Overfitting',
-          'Too little data',
+          'An optimization failure, since the deeper network could copy the shallower one',
+          'Overfitting, because the deeper network has many more parameters to fit noise',
+          'Too little training data for a network of that depth to learn from',
         ],
         0,
         'The deeper network could copy the shallow one and make its extra layers identities, so a higher training error means the optimizer failed to find such a solution. This degradation problem motivated residual networks.',
@@ -120,9 +124,9 @@ export const foundationLessons = [
       [
         'Which statement about depth is best supported?',
         [
-          'Deep networks often generalize better per parameter in practice, but theory explains this only partly',
-          'Depth is required for universal approximation',
-          'Depth only adds computation, never expressive power',
+          'Depth often helps per parameter in practice, though theory explains it only partly',
+          'Depth is required for universal approximation, which shallow networks lack',
+          'Depth adds computation but no expressive power beyond a wide shallow network',
         ],
         0,
         'One hidden layer is already universal, so depth is about efficiency and inductive bias. Its benefits are clear empirically, while the theory is still incomplete.',
@@ -174,16 +178,20 @@ export const foundationLessons = [
     [
       [
         'Squared-error loss corresponds to maximum likelihood under which assumption?',
-        ['Gaussian noise with constant variance', 'Laplace noise', 'A Bernoulli target'],
+        [
+          'Gaussian noise with constant variance',
+          'Laplace noise with constant scale',
+          'Gaussian noise whose variance grows with the target',
+        ],
         0,
         'The negative log of a Gaussian density with fixed variance is the squared error divided by 2σ², plus a constant.',
       ],
       [
         'Why is multiclass cross-entropy called cross-entropy?',
         [
-          'It is the cross-entropy between the label distribution and the model’s predicted distribution',
-          'It compares two networks',
-          'It is the entropy of the inputs',
+          'It is the cross-entropy between the label distribution and the model’s prediction',
+          'It measures the entropy of the model’s predictions across the classes',
+          'It crosses the entropies of the inputs and the outputs of the network',
         ],
         0,
         'Averaging −log q(true class) over the data gives H(p_data, q). Minimizing it minimizes KL(p_data ‖ q), since the entropy of the data is fixed.',
@@ -191,9 +199,9 @@ export const foundationLessons = [
       [
         'The noise in a regression target grows with x. What does the maximum-likelihood recipe suggest?',
         [
-          'Let the network predict the variance too, and minimize the Gaussian negative log-likelihood',
-          'Switch to cross-entropy',
-          'Drop the noisy examples',
+          'Predict the variance as well, and minimize the Gaussian negative log-likelihood',
+          'Switch to cross-entropy, which handles noise that changes with the input',
+          'Keep squared error but drop the examples with the largest residuals',
         ],
         0,
         'Predicting both the mean and the variance gives a heteroscedastic model: each error is weighted by its predicted variance, and the log term stops the variances from growing without limit.',
@@ -253,9 +261,9 @@ export const foundationLessons = [
       [
         'Why is learning-rate warm-up commonly used with Adam?',
         [
-          'Early second-moment estimates are noisy and early gradients can be large, so full-size steps at the start are risky',
-          'Adam has no learning rate of its own',
-          'Warm-up removes the need for bias correction',
+          'Early moment estimates are noisy and gradients can be large, so full steps are risky',
+          'Adam’s bias correction only works once the learning rate reaches its peak',
+          'Warm-up lets the weights grow to their final scale before training starts',
         ],
         0,
         'Small early steps let the moment estimates settle and the network leave its unstable initial phase before full-size updates begin.',
@@ -265,7 +273,7 @@ export const foundationLessons = [
         [
           'Each extra example per batch speeds training up less and less',
           'Training gets faster in proportion to the batch size',
-          'The gradient estimate becomes biased',
+          'The gradient estimate becomes biased toward the largest examples',
         ],
         0,
         'Larger batches reduce gradient noise, but once the noise is small, more examples per step barely improve each update, so the number of steps needed stops falling.',
@@ -319,9 +327,9 @@ export const foundationLessons = [
       [
         'What must the forward pass store for the backward pass?',
         [
-          'The intermediate values that local derivatives depend on, such as inputs and pre-activations',
-          'Only the final loss',
-          'Only the weights',
+          'The intermediate values local derivatives need, such as inputs and pre-activations',
+          'Only the final loss value, since every gradient can be traced back from it',
+          'The gradient of every weight, computed alongside the forward sweep and saved',
         ],
         0,
         'A linear layer’s weight gradient needs its input, and an activation’s derivative needs its pre-activation, so these are kept from the forward pass.',
@@ -338,7 +346,7 @@ export const foundationLessons = [
       ],
       [
         'For a linear layer h = Wx with upstream gradient g = ∂L/∂h, what is ∂L/∂W?',
-        ['The outer product g xᵀ', 'Wᵀg', 'g ⊙ x'],
+        ['The outer product g xᵀ', 'The product Wᵀg', 'The elementwise product g ⊙ x'],
         0,
         'Each weight Wᵢⱼ connects xⱼ to hᵢ, so its gradient is gᵢxⱼ. Wᵀg is the gradient sent back to x.',
       ],
@@ -391,9 +399,9 @@ export const foundationLessons = [
       [
         'What does one reverse-mode pass compute?',
         [
-          'A vector–Jacobian product, so the full gradient of a scalar output',
-          'One column of the Jacobian',
-          'The Hessian',
+          'A vector–Jacobian product: the full gradient of a scalar output',
+          'A Jacobian–vector product: one directional derivative of every output',
+          'The full Hessian of the loss with respect to every parameter',
         ],
         0,
         'Seeding the output with 1 and sweeping back gives the gradient with respect to every input at once.',
@@ -402,8 +410,8 @@ export const foundationLessons = [
         'What does gradient checkpointing trade?',
         [
           'Extra computation in the backward pass for less activation memory',
-          'Accuracy for speed',
-          'Parameter memory for activation memory',
+          'Lower numerical precision in the gradients for faster training',
+          'Extra parameter memory for saved copies of the optimizer state',
         ],
         0,
         'Discarded activations are recomputed from stored checkpoints when needed, so memory falls at the cost of about one extra forward pass.',
@@ -412,8 +420,8 @@ export const foundationLessons = [
         'What does detach, or stop_gradient, do to a value?',
         [
           'Treats it as a constant, so no gradient flows back through it',
-          'Deletes it from memory',
-          'Doubles its gradient',
+          'Removes it from the forward pass, so later layers do not use it',
+          'Freezes its value for the rest of training, like a fixed parameter',
         ],
         0,
         'The value is still used in the forward computation, but the graph is cut there, which is how frozen targets and straight-through tricks work.',
@@ -473,9 +481,9 @@ export const foundationLessons = [
       [
         'What does gradient norm clipping do?',
         [
-          'Rescales the whole gradient when its norm exceeds a threshold, keeping its direction',
-          'Sets small gradients to zero',
-          'Limits each weight to a fixed range',
+          'Rescales the gradient when its norm exceeds a threshold, keeping its direction',
+          'Caps each gradient component at the threshold, leaving the rest unchanged',
+          'Limits every weight to a fixed range after each optimizer update',
         ],
         0,
         'Clipping bounds the size of an update during a gradient spike without changing the direction it points in.',
@@ -484,8 +492,8 @@ export const foundationLessons = [
         'Why are recurrent networks especially prone to vanishing and exploding gradients?',
         [
           'The same weight matrix is multiplied in at every time step',
-          'They have no activation functions',
-          'They always use large learning rates',
+          'Their activations are linear, so nothing limits the signal',
+          'They are trained with much larger learning rates than other networks',
         ],
         0,
         'Backpropagating through T steps multiplies roughly T copies of the same Jacobian, so a largest singular value below or above 1 compounds over time.',
@@ -537,7 +545,7 @@ export const foundationLessons = [
     [
       [
         'What is the Jacobian of a residual block y = x + F(x) with respect to x?',
-        ['I + ∂F/∂x', '∂F/∂x', 'I'],
+        ['I + ∂F/∂x', '∂F/∂x', 'I − ∂F/∂x'],
         0,
         'The identity term passes the upstream gradient straight through, in addition to whatever flows through F.',
       ],
@@ -545,8 +553,8 @@ export const foundationLessons = [
         'What problem did residual networks originally solve?',
         [
           'Deeper plain networks had higher training error than shallower ones',
-          'Networks overfit small datasets',
-          'Convolutions were too slow',
+          'Deeper networks overfit small datasets more than shallow ones did',
+          'Deeper convolutional networks were too slow to evaluate at test time',
         ],
         0,
         'The degradation problem was an optimization failure. Making the identity the default let much deeper networks train well.',
@@ -554,9 +562,9 @@ export const foundationLessons = [
       [
         'How does the ensemble view describe a deep residual network?',
         [
-          'As a sum over many paths of different lengths, with much of the gradient flowing along shorter ones',
-          'As one long chain of layers',
-          'As a shallow network with very wide layers',
+          'As a sum over many paths of different lengths, with most gradient on shorter ones',
+          'As one long chain, in which every block must work for the output to be useful',
+          'As a shallow network with very wide layers that behaves like a kernel method',
         ],
         0,
         'Unrolling the blocks gives exponentially many input-to-output paths, which helps explain why removing a single block from a trained ResNet often hurts only a little.',
@@ -609,9 +617,9 @@ export const foundationLessons = [
       [
         'Why can’t all the weights in a layer start at the same value?',
         [
-          'Every unit would compute the same output and receive the same update, so the units would never differ',
-          'The loss would be undefined',
-          'The learning rate would have to be zero',
+          'Every unit would compute and learn the same thing, so the units would never differ',
+          'The weights would grow without bound, since every update is identical',
+          'The activations would explode, since equal weights add up coherently',
         ],
         0,
         'Identical units stay identical under gradient descent, so the layer’s width is wasted. Random initialization breaks this symmetry.',
@@ -620,8 +628,8 @@ export const foundationLessons = [
         'Is it fine to initialize biases to zero?',
         [
           'Usually yes, because the random weights already break the symmetry',
-          'No, biases must be random too',
-          'Only in the output layer',
+          'No, biases must be random as well, or the units stay identical',
+          'Only with sigmoid units; ReLU units need positive biases to train',
         ],
         0,
         'Units differ because their weights differ, so zero biases create no symmetry. Special cases, such as an output bias set to the log of the class frequencies, are refinements.',
@@ -630,8 +638,8 @@ export const foundationLessons = [
         'What happens to the activations of a deep network whose weights are initialized too small?',
         [
           'They shrink exponentially with depth, and so do the gradients',
-          'They grow exponentially',
-          'Nothing, because normalizing the inputs fixes it',
+          'They grow exponentially with depth, while the gradients shrink',
+          'Nothing lasting, because normalizing the inputs restores the scale',
         ],
         0,
         'Each layer scales the signal by roughly the same factor, so a factor below one compounds toward zero across many layers, in both the forward and backward passes.',
@@ -687,9 +695,9 @@ export const foundationLessons = [
       [
         'Why does Glorot initialization combine the fan-in and the fan-out?',
         [
-          'Preserving forward variance needs 1/n_in and preserving backward variance needs 1/n_out, so it compromises',
-          'It makes the weights positive',
-          'It removes the need for biases',
+          'Forward variance needs 1/n_in and backward variance 1/n_out, so it compromises',
+          'Using both keeps the weights positive, which sigmoid units need',
+          'Its derivation assumes ReLU units, which halve both directions',
         ],
         0,
         'The forward pass sums over inputs and the backward pass over outputs. When the two differ, 2/(n_in + n_out) balances them.',
@@ -698,8 +706,8 @@ export const foundationLessons = [
         'Why does ReLU need twice the weight variance of a linear unit?',
         [
           'It zeroes about half of its inputs, halving the mean square it passes on',
-          'Its derivative is 2',
-          'It doubles positive inputs',
+          'Its outputs are always positive, which doubles their variance',
+          'It is not smooth at zero, so it needs larger weights to train',
         ],
         0,
         'For pre-activations symmetric around zero, E[relu(z)²] = E[z²]/2, so doubling σ² restores the scale.',
@@ -753,8 +761,8 @@ export const foundationLessons = [
         'Why does activation variance grow with depth in a residual network even when every block is well initialized?',
         [
           'Each block adds its output to the running sum, so the variances accumulate',
-          'ReLU doubles the variance',
-          'The learning rate grows with depth',
+          'ReLU doubles the variance at every block, compounding with depth',
+          'Deeper blocks receive larger gradients, which inflate their weights',
         ],
         0,
         'x + F(x) has variance Var(x) + Var(F(x)) when the two are uncorrelated, so every block adds to the total.',
@@ -762,9 +770,9 @@ export const foundationLessons = [
       [
         'What does zero-initializing the last scale of each residual branch achieve?',
         [
-          'Every block starts as the identity, so the deep network starts out like a shallow one',
-          'It stops the block from ever learning',
-          'It removes the need for an optimizer',
+          'Every block starts as the identity, so the network starts out like a shallow one',
+          'The branch receives no gradient, so the block stays frozen during training',
+          'The block starts as a random projection, which helps break symmetry',
         ],
         0,
         'The block’s output is zero at the start, but its gradient is not, so it learns its correction from a stable starting point.',
@@ -772,9 +780,9 @@ export const foundationLessons = [
       [
         'Why do warm-up and initialization interact?',
         [
-          'The first steps use unreliable optimizer statistics and possibly large gradients, so small early steps protect the initial state',
-          'Warm-up re-initializes the weights',
-          'Warm-up only matters for SGD',
+          'Early optimizer statistics are unreliable, so small first steps protect the initial state',
+          'Warm-up re-initializes any weights that grew too large in the first steps',
+          'Warm-up replaces careful initialization, so either one is enough alone',
         ],
         0,
         'A gentle start keeps the network near its carefully chosen initial regime while Adam’s estimates and the activations settle.',
