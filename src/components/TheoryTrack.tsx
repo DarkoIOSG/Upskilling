@@ -450,7 +450,7 @@ function SourceLibrary({
       <div className="theory-coverage-note">
         <BookOpen size={22} />
         <div>
-          <h2>Your free reading library</h2>
+          <h2>{track.libraryTitle ?? 'Your free reading library'}</h2>
           <p>{track.libraryText}</p>
         </div>
       </div>

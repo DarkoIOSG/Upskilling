@@ -2,6 +2,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bot,
   BrainCircuit,
   Check,
   ChevronRight,
@@ -25,7 +26,7 @@ import { pyQuestions, pyTopics } from '../data/python-curriculum';
 import { backendLessons } from '../data/backend-theory';
 import { pyDue, pyMastery } from '../lib/python-progress';
 import { mathCodeTrack } from '../data/code-tracks';
-import { dlTrack, mathTrack } from '../data/theory-tracks';
+import { dlTrack, llmTrack, mathTrack } from '../data/theory-tracks';
 export default function Dashboard({
   progress,
   start,
@@ -64,7 +65,8 @@ export default function Dashboard({
             A little better, <span>every day.</span>
           </h1>
           <p>
-            Big goals. Small steps. Build your SQL, Python, backend, math and deep learning skills.
+            Big goals. Small steps. Build your SQL, Python, backend, math, deep learning and LLM
+            skills.
           </p>
         </div>
         <span className="date-chip">
@@ -157,6 +159,31 @@ export default function Dashboard({
         </div>
         <button className="button secondary" onClick={() => navigate('dl')}>
           Explore deep learning
+          <ArrowRight size={16} />
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon llm-icon">
+          <Bot size={23} />
+        </span>
+        <div>
+          <span className="eyebrow">NEW LEARNING TRACK</span>
+          <h2>Large language models, from attention to log-probs.</h2>
+          <p>
+            {llmTrack.lessons.length} lessons on attention, RoPE, tokenization, the pre-training
+            objective, sampling, the KV cache and log-probs ·{' '}
+            {llmTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
+            questions with model answers ·{' '}
+            {llmTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
+            mastered
+            {theoryDue(progress, Date.now(), llmTrack.lessons).length
+              ? ` · ${theoryDue(progress, Date.now(), llmTrack.lessons).length} to revisit`
+              : ''}
+            .
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('llm')}>
+          Explore LLMs
           <ArrowRight size={16} />
         </button>
       </section>

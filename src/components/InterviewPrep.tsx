@@ -136,7 +136,7 @@ export default function InterviewPrep({
           <MessagesSquare size={18} /> {readyCount} of {all.length} ready
         </span>
       </div>
-      <div className="theory-mode-tabs" role="group" aria-label="Deep learning sections">
+      <div className="theory-mode-tabs" role="group" aria-label={`${track.title[0]} sections`}>
         <button aria-pressed={false} onClick={onLessons}>
           <BookOpen size={16} /> Lessons
         </button>

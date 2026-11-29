@@ -4587,6 +4587,11 @@ tr:last-child td {
   background: #e7eef3;
   color: #557489;
 }
+.llm-badge,
+.llm-icon {
+  background: #f5ebee;
+  color: #96596e;
+}
 
 /* Interview questions: answered aloud, then compared with model points */
 .interview-section {

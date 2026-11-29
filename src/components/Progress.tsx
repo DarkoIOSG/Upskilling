@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bot,
   BrainCircuit,
   CheckCircle2,
   Clock3,
@@ -18,6 +19,7 @@ import {
   allTheoryQuestionById,
   backendTrack,
   dlTrack,
+  llmTrack,
   mathTrack,
 } from '../data/theory-tracks';
 import { codeQuestionById, codeTopicById, mathCodeTrack } from '../data/code-tracks';
@@ -46,6 +48,8 @@ export default function Progress({
   ).length;
   const dlInterview = dlTrack.lessons.flatMap((l) => l.interview ?? []);
   const dlReady = dlInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
+  const llmInterview = llmTrack.lessons.flatMap((l) => l.interview ?? []);
+  const llmReady = llmInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
   const pyMastered = pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
   const independent = progress.attempts.filter((a) => a.correct && !a.assisted).length;
   const accuracy = progress.attempts.length
@@ -169,6 +173,23 @@ export default function Progress({
         </div>
         <button className="button secondary" onClick={() => navigate('dl-interview')}>
           Open interview prep
+        </button>
+      </section>
+      <section className="theory-dashboard white-card">
+        <span className="stat-icon llm-icon">
+          <Bot size={22} />
+        </span>
+        <div>
+          <h2>LLM progress</h2>
+          <p>
+            {llmTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
+            {llmTrack.lessons.length} lessons mastered ·{' '}
+            {theoryDue(progress, Date.now(), llmTrack.lessons).length} to revisit · {llmReady} of{' '}
+            {llmInterview.length} interview questions you rated ready.
+          </p>
+        </div>
+        <button className="button secondary" onClick={() => navigate('llm-interview')}>
+          Open LLM interview prep
         </button>
       </section>
       <div className="progress-layout">

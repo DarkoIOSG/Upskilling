@@ -118,7 +118,9 @@ describe('deep learning lessons', () => {
     expect(new Set(dlInterviewQuestions.map((q) => q.question)).size).toBe(60);
   });
   it('keeps interview questions to this track and every identity unique', () => {
-    expect(allInterviewQuestions).toEqual(dlInterviewQuestions);
+    expect(allInterviewQuestions.filter((q) => q.id.startsWith('dl-'))).toEqual(
+      dlInterviewQuestions,
+    );
     expect(mathTrack.lessons.some((l) => l.interview)).toBe(false);
     const topicIds = [...topics, ...allTheoryLessons, ...codeTopics].map((t) => t.id);
     const ids = [...questions, ...allTheoryQuestions, ...codeQuestions].map((q) => q.id);

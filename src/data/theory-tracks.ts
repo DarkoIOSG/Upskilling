@@ -3,6 +3,8 @@ import { backendLessons, backendModules } from './backend-theory';
 import { backendBooks, backendFurtherReading, backendReadings } from './backend-theory-sources';
 import { dlLessons, dlModules } from './dl-theory';
 import { dlBooks, dlReadings } from './dl-theory-sources';
+import { llmLessons, llmModules } from './llm-theory';
+import { llmBooks, llmFurtherReading, llmReadings } from './llm-theory-sources';
 import { mathModules, mathTheoryLessons } from './math-theory';
 import { mathBooks, mathFurtherReading, mathReadings } from './math-theory-sources';
 import { theoryLessons, theoryModules } from './theory';
@@ -109,11 +111,37 @@ export const dlTrack: TheoryTrackConfig = {
   },
 };
 
+export const llmTrack: TheoryTrackConfig = {
+  id: 'llm',
+  lessons: llmLessons,
+  modules: llmModules,
+  books: llmBooks,
+  readings: llmReadings,
+  eyebrow: 'HOW LARGE LANGUAGE MODELS WORK, INSIDE AND OUT',
+  title: ['LLM', 'theory.'],
+  searchPlaceholder: 'Find RoPE, top-p, KV cache…',
+  libraryTitle: 'Your reading library',
+  libraryText:
+    'Two books, used differently, and the three papers behind the modern recipe. Raschka’s Build a Large Language Model (From Scratch) is the main text: it implements a GPT model end to end, and each mapped section opens its free chapter notebook. Alammar and Grootendorst’s Hands-On Large Language Models gives the intuition and visuals, mapped by chapter. Both are paid books whose authors publish all the code free on GitHub. Attention Is All You Need, Chinchilla and the Llama 3 report are mapped by section, with links straight to the page in each PDF. Further papers cover what the books treat briefly: RoPE and long context, sampling methods, serving, and calibration. Lessons are original explanations and questions, not a substitute for reading.',
+  further: {
+    eyebrow: 'OPTIONAL · FREE',
+    title: 'Go further: free visual guides and videos',
+    text: 'Not needed for this track. Each is free and explains the same ideas from another angle.',
+    items: llmFurtherReading,
+  },
+  bridge: {
+    title: 'Practise explaining it out loud',
+    text: 'Every lesson has interview questions with the points a strong answer covers and a likely follow-up. Interview prep works through them one at a time and remembers which ones you can already answer.',
+    action: 'Open interview prep',
+  },
+};
+
 export const allTheoryLessons = [
   ...theoryLessons,
   ...backendLessons,
   ...mathTheoryLessons,
   ...dlLessons,
+  ...llmLessons,
 ];
 export const allInterviewQuestions = allTheoryLessons.flatMap((l) => l.interview ?? []);
 export const interviewIds = allInterviewQuestions.map((q) => q.id);

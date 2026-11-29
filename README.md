@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first learning app with four tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with five tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -26,6 +26,13 @@ TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL, Python and NumP
 Browser tests use locally installed Google Chrome. To use Playwright's Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
 
 ## What works
+
+### Large language models track
+
+- A theory and interview-preparation track on how LLMs work, focused on understanding rather than implementation: **31 lessons and 93 questions** in seven modules — attention, positional encodings, tokenization, the pre-training objective, sampling, the KV cache and log-probs. It covers, for example, why the scores are divided by √d_k, the causal mask and why it makes the KV cache valid, multi-head and induction heads, SwiGLU and pre-norm blocks, FlashAttention, why RoPE gives relative position and how context windows are extended, byte-level BPE and tokenizer failure modes, weight tying and chat templates, teacher forcing, cross-entropy and perplexity, Chinchilla versus Llama 3’s over-training, SFT, RLHF and DPO, temperature, top-k, top-p and min-p, constrained decoding, prefill versus decode, KV-cache sizing and grouped-query attention, paged memory and speculative decoding, and log-prob scoring and calibration.
+- **62 interview questions**, two per lesson, with the points a strong answer covers and a likely follow-up with its answer, in each lesson and in the track’s own **Interview prep** page. Ratings are stored with the deep learning ratings but counted separately.
+- A library of **98 mapped units**: 36 units of Raschka’s _Build a Large Language Model (From Scratch)_ (the main text): 24 sections from chapters 2 to 5, chapters 1 and 7, and 10 of the repository’s bonus notebooks, such as the KV cache, grouped-query attention and the move from GPT to Llama with RoPE; 11 chapters and sections of Alammar and Grootendorst’s _Hands-On Large Language Models_; 15 sections of _Attention Is All You Need_, the Chinchilla paper and the Llama 3 report, each linking to its page in the arXiv PDF; and 36 further papers. Five free visual guides and videos are listed for going further.
+- Worked numbers in the lessons, such as softmax probabilities at different temperatures and KV-cache bytes per token for Llama 3, are recomputed in the unit tests.
 
 ### Deep learning track
 
@@ -54,7 +61,7 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
 - A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
 - A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
-- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all four tracks, which share the daily goal, streak, history and backup file.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all five tracks, which share the daily goal, streak, history and backup file.
 - Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
 
 ### Database track
@@ -81,6 +88,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A PWA manifest, home screen icons, and service worker caching. Previously loaded assets and SQL tools can work offline after an online visit.
 
 ## Scope of this version
+
+The LLM track also has no coding exercises: it explains the concepts and how to talk about them, and links Raschka’s free notebooks for anyone who wants to implement them. Both of its books are paid, but their authors publish all the code free on GitHub under Apache 2.0, so mapped units open the chapter’s official notebook. Raschka is mapped by the section numbers and titles in his chapter notebooks, which follow the book. O’Reilly’s pages could not be checked automatically, so _Hands-On Large Language Models_ is mapped by the chapter titles in the authors’ repository, with sections named only where the chapter notebook shows them; neither book is given page numbers. The three key papers link to the exact page in their arXiv PDFs. Specific figures in the lessons, such as Llama 3’s architecture, data mix and training stages, come from those papers.
 
 The deep learning track has no coding exercises by design; it teaches concepts and how to explain them. Interview answers are not graded, because the app has no free-text assessment: the model points and follow-ups are for comparison, and the self-ratings are your own record. _Understanding Deep Learning_ is free under CC BY-NC-ND, but its PDF downloads rather than opening in the browser, so units link to the book's site and name the printed page, which matches the PDF's page labels. Bishop and Bishop is a paid Springer book; its chapters are mapped by title and page range from Springer's DOI metadata, without section-level claims. Goodfellow's book is free online and labelled reference only because it predates transformers and scaling laws.
 
@@ -113,6 +122,7 @@ src/
     math-theory*.ts Math theory lessons, books, papers and guides, page-level coverage map
     code-tracks.ts  The Python and math practice tracks: topics, exercises, lessons and wording
     dl-theory*.ts   Deep learning lessons with interview questions, books, papers and coverage map
+    llm-theory*.ts  LLM lessons with interview questions, books, key papers and coverage map
     build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
@@ -163,9 +173,19 @@ Math exercises live in `src/data/math-linear.ts`, `math-probability.ts` and `mat
 
 Deep learning lessons live in `src/data/dl-theory-foundations.ts`, `dl-theory-regularization.ts` and `dl-theory-generalization.ts` and use `lessonFactory('dl', true)`, whose optional last argument adds interview questions as `[question, points, follow-up, follow-up answer]`. Interview ids (`dl-<lesson>-iq1`) are stored in backups, so keep them stable. Any theory track gains interview prep by adding interview questions to its lessons and passing `onInterview` to `TheoryTrack`.
 
+LLM lessons live in `src/data/llm-theory-architecture.ts`, `llm-theory-training.ts` and `llm-theory-inference.ts` and use `lessonFactory('llm', true)`; their sources are in `llm-theory-sources.ts`. Keep `llm-` ids stable. Write wrong options as plausible misconceptions of similar length to the correct one, so that the longest option is not a giveaway; the option rotation hides the position, not the length.
+
 Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+Large language models track:
+
+- [Build a Large Language Model (From Scratch)](https://www.manning.com/books/build-a-large-language-model-from-scratch) — Sebastian Raschka, Manning, 2024. Paid; [free code and bonus notebooks](https://github.com/rasbt/LLMs-from-scratch) under Apache 2.0.
+- [Hands-On Large Language Models](https://www.llm-book.com/) — Jay Alammar and Maarten Grootendorst, O’Reilly, 2024. Paid; [free code](https://github.com/HandsOnLLM/Hands-On-Large-Language-Models) under Apache 2.0.
+- Key papers: [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (Vaswani et al.), [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556) (Hoffmann et al., Chinchilla), [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (Llama Team, Meta).
+- Further papers on attention ([Bahdanau et al.](https://arxiv.org/abs/1409.0473), [FlashAttention](https://arxiv.org/abs/2205.14135), [GLU variants](https://arxiv.org/abs/2002.05202), [induction heads](https://arxiv.org/abs/2209.11895), [Michel et al.](https://arxiv.org/abs/1905.10650), [Longformer](https://arxiv.org/abs/2004.05150), [Kaplan et al.](https://arxiv.org/abs/2001.08361)); positions and context ([RoFormer](https://arxiv.org/abs/2104.09864), [ALiBi](https://arxiv.org/abs/2108.12409), [position interpolation](https://arxiv.org/abs/2306.15595), [YaRN](https://arxiv.org/abs/2309.00071), [Lost in the Middle](https://arxiv.org/abs/2307.03172)); tokenization and training ([BPE](https://arxiv.org/abs/1508.07909), [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), [SentencePiece](https://arxiv.org/abs/1808.06226), [Petrov et al.](https://arxiv.org/abs/2305.15425), [Fishing for Magikarp](https://arxiv.org/abs/2405.05417), [weight tying](https://arxiv.org/abs/1608.05859), [BERT](https://arxiv.org/abs/1810.04805), [GPT-3](https://arxiv.org/abs/2005.14165), [InstructGPT](https://arxiv.org/abs/2203.02155), [DPO](https://arxiv.org/abs/2305.18290)); decoding and serving ([nucleus sampling](https://arxiv.org/abs/1904.09751), [top-k](https://arxiv.org/abs/1805.04833), [min-p](https://arxiv.org/abs/2407.01082), [guided generation](https://arxiv.org/abs/2307.09702), [multi-query attention](https://arxiv.org/abs/1911.02150), [GQA](https://arxiv.org/abs/2305.13245), [PagedAttention](https://arxiv.org/abs/2309.06180), [Pope et al.](https://arxiv.org/abs/2211.05102), [speculative decoding](https://arxiv.org/abs/2211.17192)); and log-probs and calibration ([Guo et al.](https://arxiv.org/abs/1706.04599), [Kadavath et al.](https://arxiv.org/abs/2207.05221), [GPT-4 technical report](https://arxiv.org/abs/2303.08774), [semantic uncertainty](https://arxiv.org/abs/2302.09664), [surface form competition](https://arxiv.org/abs/2104.08315)).
+- Free extras: [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/), [The Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/), [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/), and Andrej Karpathy’s videos [Let’s build GPT](https://www.youtube.com/watch?v=kCc8FmEb1nY) and [Let’s build the GPT Tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE).
 
 Deep learning track:
 
