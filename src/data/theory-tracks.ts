@@ -3,6 +3,8 @@ import { backendLessons, backendModules } from './backend-theory';
 import { backendBooks, backendFurtherReading, backendReadings } from './backend-theory-sources';
 import { dlLessons, dlModules } from './dl-theory';
 import { dlBooks, dlReadings } from './dl-theory-sources';
+import { evalsLessons, evalsModules } from './evals-theory';
+import { evalsBooks, evalsFurtherReading, evalsReadings } from './evals-theory-sources';
 import { llmLessons, llmModules } from './llm-theory';
 import { llmBooks, llmFurtherReading, llmReadings } from './llm-theory-sources';
 import { rlLessons, rlModules } from './rl-theory';
@@ -11,6 +13,8 @@ import { rlhfLessons, rlhfModules } from './rlhf-theory';
 import { rlhfBooks, rlhfFurtherReading, rlhfReadings } from './rlhf-theory-sources';
 import { mathModules, mathTheoryLessons } from './math-theory';
 import { mathBooks, mathFurtherReading, mathReadings } from './math-theory-sources';
+import { systemsLessons, systemsModules } from './systems-theory';
+import { systemsBooks, systemsFurtherReading, systemsReadings } from './systems-theory-sources';
 import { theoryLessons, theoryModules } from './theory';
 import { theoryBooks, theoryReadings } from './theory-sources';
 
@@ -188,6 +192,56 @@ export const rlhfTrack: TheoryTrackConfig = {
   },
 };
 
+export const evalsTrack: TheoryTrackConfig = {
+  id: 'evals',
+  lessons: evalsLessons,
+  modules: evalsModules,
+  books: evalsBooks,
+  readings: evalsReadings,
+  eyebrow: 'MEASURE MODELS AS CAREFULLY AS A BACKTEST',
+  title: ['Evals and data', 'theory.'],
+  searchPlaceholder: 'Find contamination, position bias, power…',
+  libraryTitle: 'Your reading library',
+  libraryText:
+    'Chip Huyen’s AI Engineering is the core text. It is a paid book, so its evaluation and dataset sections are mapped by printed page from the author’s public table of contents, and the lessons attribute to it only what the author’s public chapter summaries say. Six free papers carry the detail and are linked to the page: MT-Bench on LLM judges, Miller on error bars, The Leaderboard Illusion, GSM1k on contamination, Lee and colleagues on deduplication, and FineWeb on filtering. Further papers cover judge biases, significance and power, reuse of a holdout, synthetic data and model collapse, and two finance papers on backtest overfitting give the parallel. Lessons are original explanations and questions, not a substitute for reading.',
+  further: {
+    eyebrow: 'OPTIONAL · FREE',
+    title: 'Go further: free guides and tools',
+    text: 'Not needed for this track. Each is free and helps you put the ideas into practice.',
+    items: evalsFurtherReading,
+  },
+  bridge: {
+    title: 'Practise explaining it out loud',
+    text: 'Every lesson has interview questions with the points a strong answer covers and a likely follow-up. Interview prep works through them one at a time and remembers which ones you can already answer.',
+    action: 'Open interview prep',
+  },
+};
+
+export const systemsTrack: TheoryTrackConfig = {
+  id: 'systems',
+  lessons: systemsLessons,
+  modules: systemsModules,
+  books: systemsBooks,
+  readings: systemsReadings,
+  eyebrow: 'OPTIONAL · FOR SENIOR ROLES',
+  title: ['LLM systems', 'theory.'],
+  searchPlaceholder: 'Find ZeRO, loss scaling, TTFT…',
+  libraryTitle: 'Your reading library',
+  libraryText:
+    'Hugging Face’s Ultra-Scale Playbook is the core text and is free online. It is one long page, so each mapped unit names the section to look for. Seven free papers carry the detail and are linked to the page: ZeRO, PyTorch FSDP, Mixed Precision Training, Megatron-LM scaling, PagedAttention (vLLM), Sarathi-Serve and DistServe. The vLLM documentation covers current behaviour, and chapter 9 of Chip Huyen’s AI Engineering, a paid book, is mapped by printed page from the author’s public table of contents. Lessons are original explanations and questions, not a substitute for reading.',
+  further: {
+    eyebrow: 'OPTIONAL · FREE',
+    title: 'Go further: free books and code',
+    text: 'Not needed for this track. Each is free and goes deeper into building and running large models.',
+    items: systemsFurtherReading,
+  },
+  bridge: {
+    title: 'Practise explaining it out loud',
+    text: 'Every lesson has interview questions with the points a strong answer covers and a likely follow-up. Interview prep works through them one at a time and remembers which ones you can already answer.',
+    action: 'Open interview prep',
+  },
+};
+
 export const allTheoryLessons = [
   ...theoryLessons,
   ...backendLessons,
@@ -196,6 +250,8 @@ export const allTheoryLessons = [
   ...llmLessons,
   ...rlLessons,
   ...rlhfLessons,
+  ...evalsLessons,
+  ...systemsLessons,
 ];
 export const allInterviewQuestions = allTheoryLessons.flatMap((l) => l.interview ?? []);
 export const interviewIds = allInterviewQuestions.map((q) => q.id);

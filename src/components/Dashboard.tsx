@@ -2,14 +2,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Bot,
-  BrainCircuit,
   Check,
   ChevronRight,
   Clock3,
   Code2,
-  Dices,
-  ThumbsUp,
   Flame,
   Layers3,
   Play,
@@ -28,7 +24,8 @@ import { pyQuestions, pyTopics } from '../data/python-curriculum';
 import { backendLessons } from '../data/backend-theory';
 import { pyDue, pyMastery } from '../lib/python-progress';
 import { mathCodeTrack } from '../data/code-tracks';
-import { dlTrack, llmTrack, mathTrack, rlTrack, rlhfTrack } from '../data/theory-tracks';
+import { interviewQuestionsOf, interviewTracks } from '../data/interview-tracks';
+import { mathTrack } from '../data/theory-tracks';
 export default function Dashboard({
   progress,
   start,
@@ -68,7 +65,7 @@ export default function Dashboard({
           </h1>
           <p>
             Big goals. Small steps. Build your SQL, Python, backend, math, deep learning, LLM,
-            reinforcement learning and RLHF skills.
+            reinforcement learning, RLHF, evaluation and systems skills.
           </p>
         </div>
         <span className="date-chip">
@@ -139,106 +136,32 @@ export default function Dashboard({
           <ArrowRight size={16} />
         </button>
       </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon dl-icon">
-          <BrainCircuit size={23} />
-        </span>
-        <div>
-          <span className="eyebrow">NEW LEARNING TRACK</span>
-          <h2>Deep learning, explained and interview-ready.</h2>
-          <p>
-            {dlTrack.lessons.length} lessons on backpropagation, initialization, normalization,
-            regularization, generalization and scaling laws ·{' '}
-            {dlTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
-            questions with model answers ·{' '}
-            {dlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
-            mastered
-            {theoryDue(progress, Date.now(), dlTrack.lessons).length
-              ? ` · ${theoryDue(progress, Date.now(), dlTrack.lessons).length} to revisit`
-              : ''}
-            .
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('dl')}>
-          Explore deep learning
-          <ArrowRight size={16} />
-        </button>
-      </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon llm-icon">
-          <Bot size={23} />
-        </span>
-        <div>
-          <span className="eyebrow">NEW LEARNING TRACK</span>
-          <h2>Large language models, from attention to log-probs.</h2>
-          <p>
-            {llmTrack.lessons.length} lessons on attention, RoPE, tokenization, the pre-training
-            objective, sampling, the KV cache and log-probs ·{' '}
-            {llmTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
-            questions with model answers ·{' '}
-            {llmTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
-            mastered
-            {theoryDue(progress, Date.now(), llmTrack.lessons).length
-              ? ` · ${theoryDue(progress, Date.now(), llmTrack.lessons).length} to revisit`
-              : ''}
-            .
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('llm')}>
-          Explore LLMs
-          <ArrowRight size={16} />
-        </button>
-      </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon rl-icon">
-          <Dices size={23} />
-        </span>
-        <div>
-          <span className="eyebrow">NEW LEARNING TRACK</span>
-          <h2>Reinforcement learning, from Bellman equations to PPO.</h2>
-          <p>
-            {rlTrack.lessons.length} lessons on MDPs, Bellman equations, policy gradients,
-            baselines, actor-critic methods, TRPO and PPO, off-policy learning and exploration ·{' '}
-            {rlTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
-            questions with model answers ·{' '}
-            {rlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
-            mastered
-            {theoryDue(progress, Date.now(), rlTrack.lessons).length
-              ? ` · ${theoryDue(progress, Date.now(), rlTrack.lessons).length} to revisit`
-              : ''}
-            .
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('rl')}>
-          Explore reinforcement learning
-          <ArrowRight size={16} />
-        </button>
-      </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon rlhf-icon">
-          <ThumbsUp size={23} />
-        </span>
-        <div>
-          <span className="eyebrow">NEW LEARNING TRACK</span>
-          <h2>RLHF and post-training, from reward models to LoRA.</h2>
-          <p>
-            {rlhfTrack.lessons.length} lessons on instruction tuning, reward models, PPO for LLMs,
-            KL penalties, rejection sampling, DPO, IPO and KTO, reward hacking and LoRA ·{' '}
-            {rlhfTrack.lessons.reduce((n, l) => n + (l.interview?.length ?? 0), 0)} interview
-            questions with model answers ·{' '}
-            {rlhfTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
-            mastered
-            {theoryDue(progress, Date.now(), rlhfTrack.lessons).length
-              ? ` · ${theoryDue(progress, Date.now(), rlhfTrack.lessons).length} to revisit`
-              : ''}
-            .
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('rlhf')}>
-          Explore RLHF
-          <ArrowRight size={16} />
-        </button>
-      </section>
+      {interviewTracks.map((t) => {
+        const { lessons } = t.track;
+        const toRevisit = theoryDue(progress, Date.now(), lessons).length;
+        return (
+          <section className="theory-dashboard white-card" key={t.id}>
+            <span className={`stat-icon ${t.id}-icon`}>
+              <t.icon size={23} />
+            </span>
+            <div>
+              <span className="eyebrow">{t.optional ?? 'NEW LEARNING TRACK'}</span>
+              <h2>{t.headline}</h2>
+              <p>
+                {lessons.length} lessons on {t.covers} · {interviewQuestionsOf(t).length} interview
+                questions with model answers ·{' '}
+                {lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} lessons
+                mastered
+                {toRevisit ? ` · ${toRevisit} to revisit` : ''}.
+              </p>
+            </div>
+            <button className="button secondary" onClick={() => navigate(t.id)}>
+              {t.explore}
+              <ArrowRight size={16} />
+            </button>
+          </section>
+        );
+      })}
       <div className="dashboard-grid">
         <div className="main-column">
           <section className="session-card">

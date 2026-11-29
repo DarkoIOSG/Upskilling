@@ -15,11 +15,13 @@ import {
   backendTrack,
   databaseTrack,
   dlTrack,
+  evalsTrack,
   interviewIds,
   llmTrack,
   mathTrack,
   rlTrack,
   rlhfTrack,
+  systemsTrack,
 } from '../src/data/theory-tracks';
 import { codeQuestions, codeTopics } from '../src/data/code-tracks';
 import { questions, topics } from '../src/data/curriculum';
@@ -91,6 +93,8 @@ describe('RL sources', () => {
       llmTrack,
       rlTrack,
       rlhfTrack,
+      evalsTrack,
+      systemsTrack,
     ])
       for (const r of track.readings) {
         const short = track.books.find((b) => b.id === r.book)!.short;

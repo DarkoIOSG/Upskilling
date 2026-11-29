@@ -3,11 +3,8 @@ import {
   ArrowUpRight,
   BarChart3,
   BookOpen,
-  Bot,
-  BrainCircuit,
   Check,
   Code2,
-  Dices,
   Download,
   GraduationCap,
   LayoutDashboard,
@@ -18,11 +15,11 @@ import {
   RotateCcw,
   Settings2,
   ShieldCheck,
-  ThumbsUp,
   Sigma,
   Sparkles,
   Upload,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import Dashboard from './components/Dashboard';
 import LearningPath from './components/LearningPath';
@@ -35,15 +32,8 @@ import MathPath from './components/MathPath';
 import InterviewPrep from './components/InterviewPrep';
 import { Brand, Modal, ProgressBar } from './components/ui';
 import { mathCodeTrack } from './data/code-tracks';
-import {
-  backendTrack,
-  databaseTrack,
-  dlTrack,
-  llmTrack,
-  mathTrack,
-  rlTrack,
-  rlhfTrack,
-} from './data/theory-tracks';
+import { interviewTracks, type InterviewTrack } from './data/interview-tracks';
+import { backendTrack, databaseTrack, mathTrack } from './data/theory-tracks';
 import {
   emptyProgress,
   loadProgress,
@@ -56,11 +46,17 @@ import {
 import type { Attempt } from './lib/types';
 import { recordAttempt } from './lib/progress';
 
-type Track = 'sql' | 'python' | 'math' | 'dl' | 'llm' | 'rl' | 'rlhf';
-const tracks: Track[] = ['sql', 'python', 'math', 'dl', 'llm', 'rl', 'rlhf'];
+type Track = 'sql' | 'python' | 'math' | InterviewTrack['id'];
+const tracks: Track[] = ['sql', 'python', 'math', ...interviewTracks.map((t) => t.id)];
 const TRACK_KEY = 'upskilling.track';
 // Overview and progress are shared; the middle items follow the chosen track.
-const trackNav = {
+interface NavItem {
+  id: string;
+  label: string;
+  mobile: string;
+  icon: LucideIcon;
+}
+const practiceNav: Record<'sql' | 'python' | 'math', NavItem[]> = {
   sql: [
     { id: 'path', label: 'Learning path', mobile: 'Learn SQL', icon: BookOpen },
     { id: 'theory', label: 'Database theory', mobile: 'Theory', icon: GraduationCap },
@@ -76,27 +72,25 @@ const trackNav = {
     { id: 'math-theory', label: 'Math theory', mobile: 'Theory', icon: GraduationCap },
     { id: 'math-study', label: 'Practice', mobile: 'Practice', icon: Code2 },
   ],
-  dl: [
-    { id: 'dl', label: 'Deep learning', mobile: 'Learn DL', icon: BookOpen },
-    { id: 'dl-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
-    { id: 'dl-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
-  ],
-  llm: [
-    { id: 'llm', label: 'LLM theory', mobile: 'Learn LLMs', icon: BookOpen },
-    { id: 'llm-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
-    { id: 'llm-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
-  ],
-  rl: [
-    { id: 'rl', label: 'RL theory', mobile: 'Learn RL', icon: BookOpen },
-    { id: 'rl-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
-    { id: 'rl-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
-  ],
-  rlhf: [
-    { id: 'rlhf', label: 'RLHF theory', mobile: 'Learn RLHF', icon: BookOpen },
-    { id: 'rlhf-interview', label: 'Interview prep', mobile: 'Interview', icon: MessagesSquare },
-    { id: 'rlhf-review', label: 'Review', mobile: 'Review', icon: RotateCcw },
-  ],
 };
+const trackNav = {
+  ...practiceNav,
+  ...Object.fromEntries(
+    interviewTracks.map((t): [string, NavItem[]] => [
+      t.id,
+      [
+        { id: t.id, label: t.navLabel, mobile: t.mobileLabel, icon: BookOpen },
+        {
+          id: `${t.id}-interview`,
+          label: 'Interview prep',
+          mobile: 'Interview',
+          icon: MessagesSquare,
+        },
+        { id: `${t.id}-review`, label: 'Review', mobile: 'Review', icon: RotateCcw },
+      ],
+    ]),
+  ),
+} as Record<Track, NavItem[]>;
 const pageTrack: Record<string, Track> = {
   path: 'sql',
   theory: 'sql',
@@ -108,28 +102,13 @@ const pageTrack: Record<string, Track> = {
   math: 'math',
   'math-theory': 'math',
   'math-study': 'math',
-  dl: 'dl',
-  'dl-interview': 'dl',
-  'dl-review': 'dl',
-  llm: 'llm',
-  'llm-interview': 'llm',
-  'llm-review': 'llm',
-  rl: 'rl',
-  'rl-interview': 'rl',
-  'rl-review': 'rl',
-  rlhf: 'rlhf',
-  'rlhf-interview': 'rlhf',
-  'rlhf-review': 'rlhf',
+  ...Object.fromEntries(
+    interviewTracks.flatMap((t) =>
+      [t.id, `${t.id}-interview`, `${t.id}-review`].map((page) => [page, t.id]),
+    ),
+  ),
 };
-const trackHome: Record<Track, string> = {
-  sql: 'path',
-  python: 'python',
-  math: 'math',
-  dl: 'dl',
-  llm: 'llm',
-  rl: 'rl',
-  rlhf: 'rlhf',
-};
+const trackHome = (track: Track) => (track === 'sql' ? 'path' : track);
 const pages = ['overview', 'progress', ...Object.keys(pageTrack)];
 const navFor = (track: Track) => [
   { id: 'overview', label: 'Overview', mobile: 'Overview', icon: LayoutDashboard },
@@ -158,10 +137,8 @@ export default function App() {
   const [mathFocus, setMathFocus] = useState<string>();
   const [mathSessionKey, setMathSessionKey] = useState(0);
   const [mathTheoryKey, setMathTheoryKey] = useState(0);
-  const [dlLesson, setDlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
-  const [llmLesson, setLlmLesson] = useState<{ id?: string; key: number }>({ key: 0 });
-  const [rlLesson, setRlLesson] = useState<{ id?: string; key: number }>({ key: 0 });
-  const [rlhfLesson, setRlhfLesson] = useState<{ id?: string; key: number }>({ key: 0 });
+  // The lesson each interview track opens on; the key remounts it when reopened.
+  const [openLessons, setOpenLessons] = useState<Record<string, { id?: string; key: number }>>({});
   const [settings, setSettings] = useState(false),
     [mobileMenu, setMobileMenu] = useState(false);
   const [message, setMessage] = useState(''),
@@ -234,27 +211,16 @@ export default function App() {
     setMathTheoryKey((k) => k + 1);
     navigate('math-theory');
   };
-  const openDl = (id?: string) => {
-    setDlLesson((d) => ({ id, key: d.key + 1 }));
-    navigate('dl');
-  };
-  const openLlm = (id?: string) => {
-    setLlmLesson((d) => ({ id, key: d.key + 1 }));
-    navigate('llm');
-  };
-  const openRl = (id?: string) => {
-    setRlLesson((d) => ({ id, key: d.key + 1 }));
-    navigate('rl');
-  };
-  const openRlhf = (id?: string) => {
-    setRlhfLesson((d) => ({ id, key: d.key + 1 }));
-    navigate('rlhf');
+  const openInterviewTrack = (track: string, id?: string) => {
+    setOpenLessons((open) => ({ ...open, [track]: { id, key: (open[track]?.key ?? 0) + 1 } }));
+    navigate(track);
   };
   const switchTrack = (t: Track) => {
     setTrack(t);
-    navigate(trackHome[t]);
+    navigate(trackHome(t));
   };
   const nav = navFor(track);
+  const active = interviewTracks.find((t) => t.id === pageTrack[page]);
   const activeNav = page === 'build' ? 'python' : page;
   const openNav = (id: string) =>
     id === 'study'
@@ -267,15 +233,9 @@ export default function App() {
             ? startMath()
             : id === 'math-theory'
               ? openMathTheory()
-              : id === 'dl'
-                ? openDl()
-                : id === 'llm'
-                  ? openLlm()
-                  : id === 'rl'
-                    ? openRl()
-                    : id === 'rlhf'
-                      ? openRlhf()
-                      : navigate(id);
+              : interviewTracks.some((t) => t.id === id)
+                ? openInterviewTrack(id)
+                : navigate(id);
   const record = (a: Attempt) => setProgress((p) => recordAttempt(p, a));
   const today = new Set(todayAttempts(progress).map((a) => a.questionId)).size;
   const exportData = () => {
@@ -342,58 +302,22 @@ export default function App() {
               <small>Linear algebra to Adam</small>
             </span>
           </button>
-          <button
-            className={`track-switch ${track === 'dl' ? 'active' : ''}`}
-            aria-pressed={track === 'dl'}
-            onClick={() => switchTrack('dl')}
-          >
-            <span className="sql-badge dl-badge">
-              <BrainCircuit size={18} />
-            </span>
-            <span>
-              <strong>Deep learning</strong>
-              <small>Theory & interview prep</small>
-            </span>
-          </button>
-          <button
-            className={`track-switch ${track === 'llm' ? 'active' : ''}`}
-            aria-pressed={track === 'llm'}
-            onClick={() => switchTrack('llm')}
-          >
-            <span className="sql-badge llm-badge">
-              <Bot size={18} />
-            </span>
-            <span>
-              <strong>Large language models</strong>
-              <small>Attention to log-probs</small>
-            </span>
-          </button>
-          <button
-            className={`track-switch ${track === 'rl' ? 'active' : ''}`}
-            aria-pressed={track === 'rl'}
-            onClick={() => switchTrack('rl')}
-          >
-            <span className="sql-badge rl-badge">
-              <Dices size={18} />
-            </span>
-            <span>
-              <strong>Reinforcement learning</strong>
-              <small>MDPs to PPO</small>
-            </span>
-          </button>
-          <button
-            className={`track-switch ${track === 'rlhf' ? 'active' : ''}`}
-            aria-pressed={track === 'rlhf'}
-            onClick={() => switchTrack('rlhf')}
-          >
-            <span className="sql-badge rlhf-badge">
-              <ThumbsUp size={18} />
-            </span>
-            <span>
-              <strong>RLHF & post-training</strong>
-              <small>Preferences to LoRA</small>
-            </span>
-          </button>
+          {interviewTracks.map((t) => (
+            <button
+              key={t.id}
+              className={`track-switch ${track === t.id ? 'active' : ''}`}
+              aria-pressed={track === t.id}
+              onClick={() => switchTrack(t.id)}
+            >
+              <span className={`sql-badge ${t.id}-badge`}>
+                <t.icon size={18} />
+              </span>
+              <span>
+                <strong>{t.name}</strong>
+                <small>{t.tagline}</small>
+              </span>
+            </button>
+          ))}
         </div>
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="Main navigation">
@@ -546,121 +470,34 @@ export default function App() {
               onExit={() => navigate('math')}
               onRestart={() => startMath(mathFocus)}
             />
-          ) : page === 'dl' ? (
+          ) : active && page === active.id ? (
             <TheoryTrack
-              key={`dl-${dlLesson.key}`}
-              track={dlTrack}
-              initialLesson={dlLesson.id}
+              key={`${active.id}-${openLessons[active.id]?.key ?? 0}`}
+              track={active.track}
+              initialLesson={openLessons[active.id]?.id}
               progress={progress}
               onRecord={record}
-              onBridge={() => navigate('dl-interview')}
-              onInterview={() => navigate('dl-interview')}
+              onBridge={() => navigate(`${active.id}-interview`)}
+              onInterview={() => navigate(`${active.id}-interview`)}
             />
-          ) : page === 'dl-review' ? (
+          ) : active && page === `${active.id}-review` ? (
             <TheoryTrack
-              key="dl-review"
-              track={dlTrack}
+              key={page}
+              track={active.track}
               initialMode="practice"
               progress={progress}
               onRecord={record}
-              onBridge={() => navigate('dl-interview')}
-              onInterview={() => navigate('dl-interview')}
+              onBridge={() => navigate(`${active.id}-interview`)}
+              onInterview={() => navigate(`${active.id}-interview`)}
             />
-          ) : page === 'dl-interview' ? (
+          ) : active ? (
             <InterviewPrep
-              key="dl-interview"
-              track={dlTrack}
+              key={page}
+              track={active.track}
               progress={progress}
               onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
-              onLessons={() => openDl()}
-              onReadLesson={(id) => openDl(id)}
-            />
-          ) : page === 'llm' ? (
-            <TheoryTrack
-              key={`llm-${llmLesson.key}`}
-              track={llmTrack}
-              initialLesson={llmLesson.id}
-              progress={progress}
-              onRecord={record}
-              onBridge={() => navigate('llm-interview')}
-              onInterview={() => navigate('llm-interview')}
-            />
-          ) : page === 'llm-review' ? (
-            <TheoryTrack
-              key="llm-review"
-              track={llmTrack}
-              initialMode="practice"
-              progress={progress}
-              onRecord={record}
-              onBridge={() => navigate('llm-interview')}
-              onInterview={() => navigate('llm-interview')}
-            />
-          ) : page === 'llm-interview' ? (
-            <InterviewPrep
-              key="llm-interview"
-              track={llmTrack}
-              progress={progress}
-              onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
-              onLessons={() => openLlm()}
-              onReadLesson={(id) => openLlm(id)}
-            />
-          ) : page === 'rl' ? (
-            <TheoryTrack
-              key={`rl-${rlLesson.key}`}
-              track={rlTrack}
-              initialLesson={rlLesson.id}
-              progress={progress}
-              onRecord={record}
-              onBridge={() => navigate('rl-interview')}
-              onInterview={() => navigate('rl-interview')}
-            />
-          ) : page === 'rl-review' ? (
-            <TheoryTrack
-              key="rl-review"
-              track={rlTrack}
-              initialMode="practice"
-              progress={progress}
-              onRecord={record}
-              onBridge={() => navigate('rl-interview')}
-              onInterview={() => navigate('rl-interview')}
-            />
-          ) : page === 'rl-interview' ? (
-            <InterviewPrep
-              key="rl-interview"
-              track={rlTrack}
-              progress={progress}
-              onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
-              onLessons={() => openRl()}
-              onReadLesson={(id) => openRl(id)}
-            />
-          ) : page === 'rlhf' ? (
-            <TheoryTrack
-              key={`rlhf-${rlhfLesson.key}`}
-              track={rlhfTrack}
-              initialLesson={rlhfLesson.id}
-              progress={progress}
-              onRecord={record}
-              onBridge={() => navigate('rlhf-interview')}
-              onInterview={() => navigate('rlhf-interview')}
-            />
-          ) : page === 'rlhf-review' ? (
-            <TheoryTrack
-              key="rlhf-review"
-              track={rlhfTrack}
-              initialMode="practice"
-              progress={progress}
-              onRecord={record}
-              onBridge={() => navigate('rlhf-interview')}
-              onInterview={() => navigate('rlhf-interview')}
-            />
-          ) : page === 'rlhf-interview' ? (
-            <InterviewPrep
-              key="rlhf-interview"
-              track={rlhfTrack}
-              progress={progress}
-              onRate={(id, ready) => setProgress((p) => setInterviewReady(p, id, ready))}
-              onLessons={() => openRlhf()}
-              onReadLesson={(id) => openRlhf(id)}
+              onLessons={() => openInterviewTrack(active.id)}
+              onReadLesson={(id) => openInterviewTrack(active.id, id)}
             />
           ) : page === 'study' ? (
             <Study

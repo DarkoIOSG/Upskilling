@@ -4552,15 +4552,26 @@ tr:last-child td {
 /* Learning track switcher */
 .track-switcher {
   display: grid;
-  gap: 7px;
-  margin-bottom: 26px;
+  gap: 2px;
+  margin-bottom: 18px;
 }
 .track-switcher .track-switch {
   margin: 0;
   background: #fff;
   border-color: transparent;
   color: var(--muted);
-  padding: 10px;
+  padding: 5px 8px;
+}
+.track-switcher .sql-badge {
+  width: 30px;
+  height: 30px;
+}
+/* Nine tracks: keep the workspace links in view on laptop screens. */
+@media (hover: hover) and (min-width: 761px) {
+  .sidebar nav .nav-item {
+    padding-block: 10px;
+    margin-bottom: 3px;
+  }
 }
 .track-switcher .track-switch:hover {
   border-color: var(--border);
@@ -4601,6 +4612,16 @@ tr:last-child td {
 .rlhf-icon {
   background: #e6f0f4;
   color: #3f7186;
+}
+.evals-badge,
+.evals-icon {
+  background: #f4efdf;
+  color: #86703a;
+}
+.systems-badge,
+.systems-icon {
+  background: #ebebf3;
+  color: #5f6390;
 }
 
 /* Interview questions: answered aloud, then compared with model points */

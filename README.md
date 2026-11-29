@@ -1,6 +1,6 @@
 # Upskilling
 
-A mobile-first learning app with seven tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation), and **reinforcement learning** (concept lessons from MDPs and Bellman equations to policy gradients, actor-critic methods, PPO, off-policy learning and exploration, with interview preparation), and **RLHF and post-training** (concept lessons on instruction tuning, reward models, PPO for LLMs, KL penalties, rejection sampling, DPO, IPO and KTO, reward hacking, and LoRA and QLoRA, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
+A mobile-first learning app with nine tracks: **databases** (SQL practice and database theory), **Python and backend fundamentals** (real Python, FastAPI, Pydantic and pytest exercises, backend theory from free books, and a build project for Git and Docker), **math for machine learning** (linear algebra, matrix calculus, probability, information theory and optimization as NumPy exercises, with theory mapped to two free books), and **deep learning** (concept lessons on backpropagation, initialization, normalization, regularization, generalization and scaling laws, with interview preparation), and **large language models** (concept lessons on attention, RoPE, tokenization, the pre-training objective, sampling, the KV cache and log-probs, also with interview preparation), and **reinforcement learning** (concept lessons from MDPs and Bellman equations to policy gradients, actor-critic methods, PPO, off-policy learning and exploration, with interview preparation), **RLHF and post-training** (concept lessons on instruction tuning, reward models, PPO for LLMs, KL penalties, rejection sampling, DPO, IPO and KTO, reward hacking, and LoRA and QLoRA, with interview preparation), **evals and data** (concept lessons on benchmark contamination, LLM-judge biases, the statistics of eval deltas, overfitting the eval, synthetic data, deduplication and filtering, with interview preparation), and an optional **LLM systems** track for senior roles (concept lessons on training memory, ZeRO and FSDP, model parallelism, mixed precision, vLLM serving, and throughput versus latency, with interview preparation). It is built around repeated independent success, runs in a browser, and can be installed on a phone as a progressive web app (PWA).
 
 ## Run locally
 
@@ -26,6 +26,19 @@ TEST_PRODUCTION=1 npx playwright test pwa.spec.ts # Offline SQL, Python and NumP
 Browser tests use locally installed Google Chrome. To use Playwright's Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
 
 ## What works
+
+### Evals and data track
+
+- A theory and interview-preparation track focused on understanding rather than implementation: **28 lessons and 84 questions** in seven modules — evaluation design, benchmark contamination, LLM judges, statistics of eval deltas, overfitting the eval, synthetic data, and deduplication and filtering. It covers, for example, contamination by exact copies and by paraphrase, contamination probes, matched and rotating test sets, position, verbosity and self-preference bias, juries and judge validation, standard errors, clustered questions, paired comparison, resampling, power, holdout reuse, multiple testing, best-of-N leaderboards, instruction generation, model collapse, MinHash, FineWeb’s global-deduplication result and quality filters. Backtesting parallels (look-ahead bias, backtest overfitting, the deflated Sharpe ratio) are drawn where they hold, and their limits are stated.
+- **56 interview questions**, two per lesson, with the points a strong answer covers and a likely follow-up with its answer.
+- A library of **83 mapped units**: 23 sections of Chip Huyen’s _AI Engineering_ by printed page; 34 sections of MT-Bench, _Adding Error Bars to Evals_, _The Leaderboard Illusion_, GSM1k, the deduplication paper and FineWeb, linked to their PDF pages; and 26 further papers. Four free guides and tools are listed for going further.
+- Worked numbers, such as standard errors, design effects, paired tests, sample sizes, expected maxima, kappa and MinHash probabilities, are recomputed in the unit tests.
+
+### LLM systems track (optional, for senior roles)
+
+- A theory and interview-preparation track: **17 lessons and 51 questions** in six modules — training memory, ZeRO and FSDP, model parallelism, mixed precision, vLLM serving, and throughput and latency — with **34 interview questions**. It is labelled optional in the sidebar, on the overview and on its own page.
+- A library of **69 mapped units**: 22 sections of Hugging Face’s _Ultra-Scale Playbook_ (free), 32 sections of ZeRO, PyTorch FSDP, Mixed Precision Training, Megatron-LM scaling, PagedAttention, Sarathi-Serve and DistServe, linked to their PDF pages, four sections of _AI Engineering_ chapter 9, two pages of the vLLM documentation, and nine further papers.
+- Worked numbers, such as model-state memory, ZeRO stages, pipeline bubbles, FP16 limits, KV-cache size and latency arithmetic, are recomputed in the unit tests.
 
 ### RLHF and post-training track
 
@@ -75,7 +88,7 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A **backend theory track with 41 lessons and 123 questions** in eight modules: Python foundations, Python for backends, HTTP and JSON, APIs with FastAPI, testing, backend architecture, Git, and Docker and delivery. It reuses the database theory format, review rules and explanations.
 - A source library mapping **117 units**: all 19 chapters of _Think Python, 3rd Edition_, all twelve factors of _The Twelve-Factor App_, Part I, Chapter 13 and Appendices B, C and E of _Architecture Patterns with Python_, eleven chapters and sections of _Pro Git, 2nd Edition_, and pages of the official FastAPI, Pydantic, pytest, Python and Docker documentation, MDN and RFCs 9110, 8259 and 9457. Three optional paid books are listed for going deeper.
 - A **seven-milestone build project** for your own machine: a Tasks API built with uv, FastAPI, Pydantic, pytest, SQLite, Git branches, Docker and a GitHub Actions workflow. Every command and file was run end to end, and the unit tests run the guide's own code. Checklist ticks are saved with progress and backups but are self-reported and grant no mastery.
-- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all seven tracks, which share the daily goal, streak, history and backup file.
+- A track switcher in the sidebar changes the learning path, theory and practice items on desktop and in the phone's bottom navigation. Overview and progress cover all nine tracks, which share the daily goal, streak, history and backup file.
 - Python downloads once (about 11 MB) the first time you practise it, without being precached for other visitors. The service worker then keeps the pinned runtime, so Python practice also works offline. Runaway code is stopped after 12 seconds and Python restarts.
 
 ### Database track
@@ -102,6 +115,8 @@ Browser tests use locally installed Google Chrome. To use Playwright's Chromium 
 - A PWA manifest, home screen icons, and service worker caching. Previously loaded assets and SQL tools can work offline after an online visit.
 
 ## Scope of this version
+
+The evals and data and LLM systems tracks have no coding exercises. _AI Engineering_ is a paid book whose text was not read for these tracks: O’Reilly’s page could not be checked automatically, so its units use the printed page numbers in the author’s public table of contents, and lessons credit the book only with what the author’s public chapter summaries say. The seven systems papers and six evals papers were read in the passages the lessons rely on, and links open the exact PDF page; the remaining papers were read as abstracts, and lessons stay within what those state, apart from the two backtest-overfitting papers, which link to their DOI pages and are described from general knowledge. The _Ultra-Scale Playbook_ is one page without section anchors, so its units name the section to look for. Numbers introduced as illustrations are not from the sources. vLLM defaults change between releases.
 
 The RLHF and post-training track has no coding exercises. Lambert’s book is free to read at rlhfbook.com under CC BY-NC-SA 4.0 and on arXiv, with a Manning print edition; units link to section anchors of the web edition and are labelled by chapter and section title, without chapter numbers, because the print edition’s numbering was not checked. The book mentions LoRA and quantized fine-tuning only in passing, so those lessons rest on the papers themselves. Statements that credit the book were checked against the chapter text. The six key papers link to exact PDF pages.
 
@@ -143,6 +158,9 @@ src/
     llm-theory*.ts  LLM lessons with interview questions, books, key papers and coverage map
     rl-theory*.ts   Reinforcement learning lessons with interview questions, book, guide, papers and coverage map
     rlhf-theory*.ts RLHF and post-training lessons with interview questions, book, key papers and coverage map
+    evals-theory*.ts Evals and data lessons with interview questions, book, key papers and coverage map
+    systems-theory*.ts LLM systems lessons with interview questions, playbook, key papers and coverage map
+    interview-tracks.ts The theory-and-interview tracks shown in the sidebar, overview and progress
     build-project.ts Build project milestones and the verified project files
     database.ts     Schema and visible/additional grading fixtures
   lib/
@@ -195,9 +213,21 @@ Deep learning lessons live in `src/data/dl-theory-foundations.ts`, `dl-theory-re
 
 LLM lessons live in `src/data/llm-theory-architecture.ts`, `llm-theory-training.ts` and `llm-theory-inference.ts` and use `lessonFactory('llm', true)`; their sources are in `llm-theory-sources.ts`. Keep `llm-` ids stable. Reinforcement learning lessons live in `src/data/rl-theory-foundations.ts`, `rl-theory-policy.ts` and `rl-theory-offpolicy.ts`, use `lessonFactory('rl', true)` and cite units from `rl-theory-sources.ts`; keep `rl-` ids stable. RLHF lessons live in `src/data/rlhf-theory-foundations.ts`, `rlhf-theory-optimization.ts` and `rlhf-theory-direct.ts`, use `lessonFactory('rlhf', true)` and cite units from `rlhf-theory-sources.ts`; keep `rlhf-` ids stable (they do not start with `rl-`). Reading labels should not repeat the source’s short name, because lessons show them as `short · label`. Write wrong options as plausible misconceptions of similar length to the correct one, so that the longest option is not a giveaway; the option rotation hides the position, not the length.
 
+Evals lessons live in `src/data/evals-theory-design.ts`, `evals-theory-statistics.ts` and `evals-theory-data.ts` (`lessonFactory('evals', true)`), and systems lessons in `systems-theory-training.ts` and `systems-theory-serving.ts` (`lessonFactory('systems', true)`); keep `evals-` and `systems-` ids stable. To add another theory-and-interview track, define its config in `theory-tracks.ts`, add its id to `TheoryTrackConfig`, add one entry to `interview-tracks.ts` (which supplies its sidebar switch, three pages, overview card and progress card), and add its `-badge` and `-icon` colours in `styles.css`.
+
 Database theory lessons are defined in `src/data/theory-design.ts` and `src/data/theory-systems.ts`, with their source units in `src/data/theory-sources.ts`. Keep the lesson and question ids stable because saved progress refers to them. Each lesson needs three distinct checks and separate simple, worked-example, and step-by-step explanations. Unit tests enforce chapter mapping and verify remediation, review intervals, and backup compatibility; desktop/mobile browser tests exercise every lesson, guided retries, shared backups, and offline theory practice.
 
 ## References
+
+Evals and data track:
+
+- [AI Engineering](https://huyenchip.com/books/) — Chip Huyen, O’Reilly, 2025 (paid). Public [table of contents](https://github.com/chiphuyen/aie-book/blob/main/ToC.md) and [chapter summaries](https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md).
+- Key papers: [MT-Bench](https://arxiv.org/abs/2306.05685), [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640), [The Leaderboard Illusion](https://arxiv.org/abs/2504.20879), [GSM1k](https://arxiv.org/abs/2405.00332), [Deduplicating Training Data](https://arxiv.org/abs/2107.06499), [FineWeb](https://arxiv.org/abs/2406.17557). Further papers are listed in the track’s library.
+
+LLM systems track:
+
+- [The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) — Hugging Face, 2025. Free online.
+- Key papers: [ZeRO](https://arxiv.org/abs/1910.02054), [PyTorch FSDP](https://arxiv.org/abs/2304.11277), [Mixed Precision Training](https://arxiv.org/abs/1710.03740), [Megatron-LM scaling](https://arxiv.org/abs/2104.04473), [PagedAttention (vLLM)](https://arxiv.org/abs/2309.06180), [Sarathi-Serve](https://arxiv.org/abs/2403.02310), [DistServe](https://arxiv.org/abs/2401.09670). [vLLM documentation](https://docs.vllm.ai/en/latest/).
 
 RLHF and post-training track:
 

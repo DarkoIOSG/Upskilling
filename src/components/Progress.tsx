@@ -1,16 +1,4 @@
-import {
-  BarChart3,
-  Bot,
-  BrainCircuit,
-  CheckCircle2,
-  Clock3,
-  Code2,
-  Dices,
-  ThumbsUp,
-  Flame,
-  Sigma,
-  Sparkles,
-} from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock3, Code2, Flame, Sigma, Sparkles } from 'lucide-react';
 import { topics, topicById, questionById } from '../data/curriculum';
 import { dueTopics, localDay, mastery, streak, topicProgress } from '../lib/progress';
 import type { Progress as ProgressData } from '../lib/types';
@@ -20,12 +8,9 @@ import {
   allTheoryLessonById,
   allTheoryQuestionById,
   backendTrack,
-  dlTrack,
-  llmTrack,
-  rlTrack,
-  rlhfTrack,
   mathTrack,
 } from '../data/theory-tracks';
+import { interviewQuestionsOf, interviewTracks } from '../data/interview-tracks';
 import { codeQuestionById, codeTopicById, mathCodeTrack } from '../data/code-tracks';
 import { pyTopics } from '../data/python-curriculum';
 import { buildChecklistIds } from '../data/build-project';
@@ -50,14 +35,7 @@ export default function Progress({
   const mathTheoryMastered = mathTrack.lessons.filter(
     (l) => theoryMastery(progress, l.id) === 100,
   ).length;
-  const dlInterview = dlTrack.lessons.flatMap((l) => l.interview ?? []);
-  const dlReady = dlInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
-  const llmInterview = llmTrack.lessons.flatMap((l) => l.interview ?? []);
-  const llmReady = llmInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
-  const rlInterview = rlTrack.lessons.flatMap((l) => l.interview ?? []);
-  const rlReady = rlInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
-  const rlhfInterview = rlhfTrack.lessons.flatMap((l) => l.interview ?? []);
-  const rlhfReady = rlhfInterview.filter((q) => (progress.interview ?? []).includes(q.id)).length;
+  const ready = new Set(progress.interview ?? []);
   const pyMastered = pyTopics.filter((t) => pyMastery(progress, t.id) === 100).length;
   const independent = progress.attempts.filter((a) => a.correct && !a.assisted).length;
   const accuracy = progress.attempts.length
@@ -166,74 +144,30 @@ export default function Progress({
           Open the math path
         </button>
       </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon dl-icon">
-          <BrainCircuit size={22} />
-        </span>
-        <div>
-          <h2>Deep learning progress</h2>
-          <p>
-            {dlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
-            {dlTrack.lessons.length} lessons mastered ·{' '}
-            {theoryDue(progress, Date.now(), dlTrack.lessons).length} to revisit · {dlReady} of{' '}
-            {dlInterview.length} interview questions you rated ready.
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('dl-interview')}>
-          Open interview prep
-        </button>
-      </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon llm-icon">
-          <Bot size={22} />
-        </span>
-        <div>
-          <h2>LLM progress</h2>
-          <p>
-            {llmTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
-            {llmTrack.lessons.length} lessons mastered ·{' '}
-            {theoryDue(progress, Date.now(), llmTrack.lessons).length} to revisit · {llmReady} of{' '}
-            {llmInterview.length} interview questions you rated ready.
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('llm-interview')}>
-          Open LLM interview prep
-        </button>
-      </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon rl-icon">
-          <Dices size={22} />
-        </span>
-        <div>
-          <h2>Reinforcement learning progress</h2>
-          <p>
-            {rlTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
-            {rlTrack.lessons.length} lessons mastered ·{' '}
-            {theoryDue(progress, Date.now(), rlTrack.lessons).length} to revisit · {rlReady} of{' '}
-            {rlInterview.length} interview questions you rated ready.
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('rl-interview')}>
-          Open RL interview prep
-        </button>
-      </section>
-      <section className="theory-dashboard white-card">
-        <span className="stat-icon rlhf-icon">
-          <ThumbsUp size={22} />
-        </span>
-        <div>
-          <h2>RLHF progress</h2>
-          <p>
-            {rlhfTrack.lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
-            {rlhfTrack.lessons.length} lessons mastered ·{' '}
-            {theoryDue(progress, Date.now(), rlhfTrack.lessons).length} to revisit · {rlhfReady} of{' '}
-            {rlhfInterview.length} interview questions you rated ready.
-          </p>
-        </div>
-        <button className="button secondary" onClick={() => navigate('rlhf-interview')}>
-          Open RLHF interview prep
-        </button>
-      </section>
+      {interviewTracks.map((t) => {
+        const { lessons } = t.track;
+        const questions = interviewQuestionsOf(t);
+        return (
+          <section className="theory-dashboard white-card" key={t.id}>
+            <span className={`stat-icon ${t.id}-icon`}>
+              <t.icon size={22} />
+            </span>
+            <div>
+              <h2>{t.progressTitle}</h2>
+              <p>
+                {lessons.filter((l) => theoryMastery(progress, l.id) === 100).length} of{' '}
+                {lessons.length} lessons mastered ·{' '}
+                {theoryDue(progress, Date.now(), lessons).length} to revisit ·{' '}
+                {questions.filter((q) => ready.has(q.id)).length} of {questions.length} interview
+                questions you rated ready.
+              </p>
+            </div>
+            <button className="button secondary" onClick={() => navigate(`${t.id}-interview`)}>
+              {t.progressAction}
+            </button>
+          </section>
+        );
+      })}
       <div className="progress-layout">
         <section className="white-card activity-card">
           <SectionTitle title="Showing up matters" />
